@@ -1,0 +1,13 @@
+{
+  "itemGroup.golempets": "Example Mod Tab",
+  "block.golempets.example_block": "Example Block",
+  "item.golempets.example_item": "Example Item",
+
+  "golempets.configuration.title": "GolemPets Configs",
+  "golempets.configuration.section.golempets.common.toml": "GolemPets Configs",
+  "golempets.configuration.section.golempets.common.toml.title": "GolemPets Configs",
+  "golempets.configuration.items": "Item List",
+  "golempets.configuration.logDirtBlock": "Log Dirt Block",
+  "golempets.configuration.magicNumberIntroduction": "Magic Number Text",
+  "golempets.configuration.magicNumber": "Magic Number"
+}
