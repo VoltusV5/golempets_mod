@@ -1,5 +1,4 @@
-# Disable autocrlf on generated files, they always generate with LF
-# Add any extra files or paths here to make git stop saying they
-# are changed when only line endings change.
+# Отключаем автоконвертацию CRLF для сгенерированных файлов — они всегда создаются с LF.
+# Добавляйте сюда дополнительные пути, чтобы Git не считал файлы изменёнными только из-за переносов строк.
 src/generated/**/.cache/* text eol=lf
 src/generated/**/*.json text eol=lf
