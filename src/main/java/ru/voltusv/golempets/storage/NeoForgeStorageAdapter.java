@@ -1,0 +1,291 @@
+package ru.voltusv.golempets.storage;
+
+import java.util.Objects;
+import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+
+public class NeoForgeStorageAdapter implements StorageAdapter {
+
+    private final ServerLevel level;
+
+    public NeoForgeStorageAdapter(ServerLevel level) {
+        this.level = Objects.requireNonNull(
+            level, "level must not be null");
+    }
+
+    private static boolean isSupportedBlock(BlockState state) {
+        return state.getBlock() instanceof ChestBlock 
+            || state.getBlock() instanceof BarrelBlock;
+    }
+
+    private Optional<IItemHandler> resolveHandler(BlockPos pos) {
+        if (!level.isLoaded(pos)) {
+            return Optional.empty();
+        } 
+        if (!isSupportedBlock(level.getBlockState(pos))) {
+            return Optional.empty();
+        }
+
+        IItemHandler handler = level.getCapability(
+            Capabilities.ItemHandler.BLOCK, pos, null);
+        return Optional.ofNullable(handler);
+    }
+
+    @Override
+    public StorageStatus probe(BlockCoords pos) {
+        if (pos == null) {
+            return StorageStatus.MISSING_OR_BROKEN;
+        }
+
+        BlockPos blockPos = CanonicalBlockPos.toBlockPos(pos);
+
+        if (!level.isLoaded(blockPos)) {
+            return StorageStatus.UNLOADED;
+        } 
+
+        BlockState state = level.getBlockState(blockPos);
+
+        if (state.isAir()) {
+            return StorageStatus.MISSING_OR_BROKEN;
+        }
+
+        if (!isSupportedBlock(state)) {
+            return StorageStatus.UNSUPPORTED;
+        }
+
+        if (resolveHandler(blockPos).isEmpty()) {
+            return StorageStatus.MISSING_OR_BROKEN;
+        }
+
+        return StorageStatus.AVAILABLE;
+    }
+
+    @Override
+    public ItemStackView insert(
+        BlockCoords pos, ItemStackView stack, boolean simulate) {
+        if (stack == null || stack.isEmpty()) {
+            return ItemStackView.empty();
+        }
+
+        if (pos == null) { return stack; }
+
+        ResourceLocation itemId = ResourceLocation.tryParse(stack.itemId());
+        if (itemId == null) {
+            return stack;
+        }
+
+        Item item = BuiltInRegistries.ITEM.get(itemId);
+        if (item == Items.AIR) {
+            return stack;
+        }
+
+        BlockPos blockPos = CanonicalBlockPos.toBlockPos(pos);
+        ItemStack minecraftStack = new ItemStack(item, stack.count());
+
+        ItemStack remainder = insertItemStack(blockPos, minecraftStack, simulate);
+
+        if (remainder.isEmpty()) {
+            return ItemStackView.empty();
+        }
+
+        return new ItemStackView(
+            stack.itemId(), remainder.getCount(), remainder.getMaxStackSize());
+    }
+
+    @Override
+    public List<ItemStackView> extractSlot(
+                    BlockCoords pos, int slot, int maxCount, boolean simulate) {
+
+        if (pos == null || maxCount <= 0 || slot < 0) {
+            return List.of();
+        }
+
+        BlockPos blockPos = CanonicalBlockPos.toBlockPos(pos);
+        Optional<IItemHandler> handlerOptional = resolveHandler(blockPos);
+        if (handlerOptional.isEmpty()) {
+            return List.of();
+        }
+
+        IItemHandler handler = handlerOptional.get();
+
+        if (slot >= handler.getSlots()) {
+            return List.of();
+        }
+
+        ItemStack extracted = handler.extractItem(slot, maxCount, simulate);
+
+        if (extracted.isEmpty()) {
+            return List.of();
+        }
+
+        ResourceLocation itemName = BuiltInRegistries.ITEM.getKey(
+            extracted.getItem());
+
+        ItemStackView resultView = new ItemStackView(
+            itemName.toString(),
+            extracted.getCount(),
+            extracted.getMaxStackSize()
+        );
+
+        return List.of(resultView);
+    }
+
+    @Override
+    public List<ItemStackView> extract(
+            BlockCoords pos, String itemId, int maxCount, boolean simulate) {
+        if (pos == null || maxCount <= 0 || itemId == null || itemId.isEmpty()) {
+            return List.of();
+        }
+
+        ResourceLocation id = ResourceLocation.tryParse(itemId);
+        if (id == null) {
+            return List.of();
+        }
+
+        Item targetItem = BuiltInRegistries.ITEM.get(id);
+        if (targetItem == Items.AIR) {
+            return List.of();
+        }
+
+        BlockPos blockPos = CanonicalBlockPos.toBlockPos(pos);
+        Optional<IItemHandler> handlerOptional = resolveHandler(blockPos);
+        if (handlerOptional.isEmpty()) {
+            return List.of();
+        }
+        IItemHandler handler = handlerOptional.get();
+
+        List<ItemStackView> result = new ArrayList<>();
+        int remaining = maxCount;
+
+        for (int slot = 0; slot < handler.getSlots(); slot++) {
+            if (remaining <= 0) { break; }
+
+            ItemStack stackInSlot = handler.getStackInSlot(slot);
+            if (stackInSlot.isEmpty() || !stackInSlot.is(targetItem)) {
+                continue;
+            }
+
+            ItemStack extracted = handler.extractItem(slot, remaining, simulate);
+            if (!extracted.isEmpty()) {
+                result.add(new ItemStackView(
+                    itemId,
+                    extracted.getCount(),
+                    extracted.getMaxStackSize()
+                ));
+            }
+            remaining -= extracted.getCount();
+        }
+
+        return result;
+    }
+
+    @Override
+    public int countItem(BlockCoords pos, String itemId) {
+        if (pos == null || itemId == null || itemId.isEmpty()) { return 0; }
+        ResourceLocation id = ResourceLocation.tryParse(itemId);
+        if (id == null) { return 0; }
+
+        Item targetItem = BuiltInRegistries.ITEM.get(id);
+        if (targetItem == Items.AIR) { return 0; }
+
+        BlockPos blockPos = CanonicalBlockPos.toBlockPos(pos);
+        Optional<IItemHandler> handlerOptional = resolveHandler(blockPos);
+        if (handlerOptional.isEmpty()) { return 0; }
+
+        IItemHandler handler = handlerOptional.get();
+
+        int total = 0;
+
+        for (int slot = 0; slot < handler.getSlots(); slot++) {
+            ItemStack stackInSlot = handler.getStackInSlot(slot);
+            if (!stackInSlot.isEmpty() && stackInSlot.is(targetItem)) {
+                total += stackInSlot.getCount();
+            } 
+        }
+
+        return total;
+    }
+
+    @Override
+    public List<SlotSnapshot> readSlots(BlockCoords pos) {
+        if (pos == null) { return List.of(); }
+        BlockPos blockPos = CanonicalBlockPos.toBlockPos(pos);
+        Optional<IItemHandler> handlerOptional = resolveHandler(blockPos);
+        if (handlerOptional.isEmpty()) { return List.of(); }
+
+        IItemHandler handler = handlerOptional.get();
+
+        List<SlotSnapshot> snapshots = new ArrayList<>();
+
+        for (int slot = 0; slot < handler.getSlots(); slot++) {
+            ItemStack stackInSlot = handler.getStackInSlot(slot);
+
+            ItemStackView view;
+
+            if (stackInSlot.isEmpty()) {
+                continue;
+            } else {
+                String itemId = BuiltInRegistries.ITEM.getKey(stackInSlot.getItem()).toString();
+                view = new ItemStackView(
+                    itemId,
+                    stackInSlot.getCount(),
+                    stackInSlot.getMaxStackSize()
+                );
+            }
+
+            SlotSnapshot slotSnapshot = new SlotSnapshot(slot, view);
+            snapshots.add(slotSnapshot);
+        }
+
+        return snapshots;
+    }
+
+    public ItemStack insertItemStack(BlockPos pos, ItemStack stack, boolean simulate) {
+        if (stack == null || stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        if (pos == null) {
+            return stack;
+        }
+
+        Optional<IItemHandler> handlerOptional = resolveHandler(pos);
+        if (handlerOptional.isEmpty()) {
+            return stack;
+        }
+
+        return ItemHandlerHelper.insertItemStacked(handlerOptional.get(), stack, simulate);
+    }
+
+    public ItemStack extractSlotItemStack(BlockPos pos, int slot, int maxCount, boolean simulate) {
+        if (pos == null || maxCount <= 0 || slot < 0) {
+            return ItemStack.EMPTY;
+        }
+
+        Optional<IItemHandler> handlerOptional = resolveHandler(pos);
+        if (handlerOptional.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+
+        IItemHandler handler = handlerOptional.get();
+        if (slot >= handler.getSlots()) {
+            return ItemStack.EMPTY;
+        }
+
+        return handler.extractItem(slot, maxCount, simulate);
+    }
+}
