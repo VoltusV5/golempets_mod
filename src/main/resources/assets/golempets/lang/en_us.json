@@ -1,6 +1,6 @@
 {
-  "golempets.configuration.title": "GolemPets Configs",
-  "golempets.configuration.section.golempets.common.toml": "GolemPets Configs",
-  "golempets.configuration.section.golempets.common.toml.title": "GolemPets Configs",
-  "golempets.configuration.maxGolems": "Max Golems"
+  "creativetab.golempets.golempets_tab": "GolemPets",
+  "item.golempets.golem_mold": "Golem Mold",
+  "item.golempets.farmer_golem_item": "Golem Mold Farmer",
+  "item.golempets.logistician_golem_item": "Golem Mold Logistician"
 }

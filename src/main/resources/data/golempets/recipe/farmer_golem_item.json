@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "ingredients": [
+        {
+        "item": "minecraft:hay_block"
+        },
+        {
+        "item": "golempets:golem_mold"
+        }
+    ],
+    "result": {
+        "id": "golempets:farmer_golem_item",
+        "count": 1
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "ingredients": [
+        {
+        "item": "minecraft:chest"
+        },
+        {
+        "item": "minecraft:hopper"
+        },
+        {
+        "item": "golempets:golem_mold"
+        }
+    ],
+    "result": {
+        "id": "golempets:logistician_golem_item",
+        "count": 1
+    }
+}

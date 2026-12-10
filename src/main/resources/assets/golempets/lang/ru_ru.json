@@ -1,6 +1,6 @@
 {
-  "golempets.configuration.title": "Настройки GolemPets",
-  "golempets.configuration.section.golempets.common.toml": "Настройки GolemPets",
-  "golempets.configuration.section.golempets.common.toml.title": "Настройки GolemPets",
-  "golempets.configuration.maxGolems": "Максимум големов"
+  "creativetab.golempets.golempets_tab": "GolemPets",
+  "item.golempets.golem_mold": "Форма Голема",
+  "item.golempets.farmer_golem_item": "Форма Фермера",
+  "item.golempets.logistician_golem_item": "Форма Логиста"
 }
