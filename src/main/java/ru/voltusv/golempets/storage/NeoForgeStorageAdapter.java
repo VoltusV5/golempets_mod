@@ -19,10 +19,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 
+/**
+ * Реализация {@link StorageAdapter} для серверного мира Minecraft поверх NeoForge {@link IItemHandler}.
+ * Поддерживает одиночные сундуки, двойные сундуки и бочки, безопасно обрабатывая выгруженные чанки и разрушенные блоки.
+ */
 public class NeoForgeStorageAdapter implements StorageAdapter {
 
     private final ServerLevel level;
 
+    /**
+     * Создаёт адаптер хранилищ для указанного серверного измерения.
+     *
+     * @param level серверный мир, в котором выполняется работа с хранилищами
+     */
     public NeoForgeStorageAdapter(ServerLevel level) {
         this.level = Objects.requireNonNull(
             level, "level must not be null");
@@ -255,6 +264,15 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
         return snapshots;
     }
 
+    /**
+     * Вставляет реальный {@link ItemStack} в контейнер с сохранением всех {@code DataComponents}
+     * (зачарований, прочности, эффектов зелий).
+     *
+     * @param pos      позиция хранилища
+     * @param stack    вставляемая стопка предметов
+     * @param simulate если {@code true}, только симулирует вставку без изменения контейнера
+     * @return остаток предметов или {@link ItemStack#EMPTY}, если всё поместилось
+     */
     public ItemStack insertItemStack(BlockPos pos, ItemStack stack, boolean simulate) {
         if (stack == null || stack.isEmpty()) {
             return ItemStack.EMPTY;
@@ -271,6 +289,15 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
         return ItemHandlerHelper.insertItemStacked(handlerOptional.get(), stack, simulate);
     }
 
+    /**
+     * Извлекает реальный {@link ItemStack} из указанного слота с сохранением всех {@code DataComponents}.
+     *
+     * @param pos      позиция хранилища
+     * @param slot     индекс слота
+     * @param maxCount максимальное количество извлекаемых предметов
+     * @param simulate если {@code true}, только симулирует извлечение
+     * @return извлечённая стопка или {@link ItemStack#EMPTY}, если слот пуст либо контейнер недоступен
+     */
     public ItemStack extractSlotItemStack(BlockPos pos, int slot, int maxCount, boolean simulate) {
         if (pos == null || maxCount <= 0 || slot < 0) {
             return ItemStack.EMPTY;

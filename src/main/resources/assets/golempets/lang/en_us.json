@@ -2,5 +2,7 @@
   "creativetab.golempets.golempets_tab": "GolemPets",
   "item.golempets.golem_mold": "Golem Mold",
   "item.golempets.farmer_golem_item": "Golem Mold Farmer",
-  "item.golempets.logistician_golem_item": "Golem Mold Logistician"
+  "item.golempets.logistician_golem_item": "Golem Mold Logistician",
+  "entity.golempets.farmer_golem": "Farmer Golem",
+  "entity.golempets.logistician_golem": "Logistician Golem"
 }

@@ -9,10 +9,14 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import ru.voltusv.golempets.GolemPets;
 
+/**
+ * Реестр вкладок творческого меню модификации {@code golempets}.
+ */
 public class ModCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = 
         DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GolemPets.MODID);
 
+    /** Основная вкладка мода в творческом инвентаре. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GOLEMPETS_TAB = 
         CREATIVE_MODE_TABS.register(
             "golempets_tab",
@@ -27,6 +31,11 @@ public class ModCreativeTabs {
             .build()
     );
 
+    /**
+     * Подключает реестр вкладок творческого меню к шине событий мода.
+     *
+     * @param modEventBus шина событий модификации NeoForge
+     */
     public static void register(IEventBus modEventBus) {
         CREATIVE_MODE_TABS.register(modEventBus);
     }

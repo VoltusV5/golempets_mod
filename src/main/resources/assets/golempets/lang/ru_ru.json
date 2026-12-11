@@ -2,5 +2,7 @@
   "creativetab.golempets.golempets_tab": "GolemPets",
   "item.golempets.golem_mold": "Форма Голема",
   "item.golempets.farmer_golem_item": "Форма Фермера",
-  "item.golempets.logistician_golem_item": "Форма Логиста"
+  "item.golempets.logistician_golem_item": "Форма Логиста",
+  "entity.golempets.farmer_golem": "Голем-фермер",
+  "entity.golempets.logistician_golem": "Голем-логист"
 }

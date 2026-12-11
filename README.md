@@ -1,5 +1,8 @@
 
+./gradlew compileJava
 ./gradlew runClient
+
+./gradlew javadoc
 
 https://github.com/VoltusV5/golempets_mod.git
 
