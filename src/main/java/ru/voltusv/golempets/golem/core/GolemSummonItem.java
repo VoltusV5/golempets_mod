@@ -4,18 +4,24 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
+import java.util.Locale;
 import java.util.function.Supplier;
 import ru.voltusv.golempets.golem.core.domain.GolemState;
+import ru.voltusv.golempets.persistence.GolemSummonData;
+import ru.voltusv.golempets.registry.ModDataComponents;
 import ru.voltusv.golempets.storage.CanonicalBlockPos;
 import ru.voltusv.golempets.storage.NeoForgeStorageAdapter;
 import ru.voltusv.golempets.storage.StorageStatus;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerLevel;
+import java.util.List;
 
 
 /**
@@ -73,7 +79,13 @@ public class GolemSummonItem extends Item {
         golem.setOwnerUuid(player.getUUID());
         golem.onStorageRebound(canonicalPos);
         golem.setState(GolemState.IDLE);
-        golem.onFirstSummon();
+
+        GolemSummonData savedData = stack.get(ModDataComponents.GOLEM_SUMMON_DATA.get());
+        if (savedData != null) {
+            savedData.applyToEntity(golem);
+        } else {
+            golem.onFirstSummon();
+        }
 
         serverLevel.addFreshEntity(golem);
 
@@ -81,5 +93,27 @@ public class GolemSummonItem extends Item {
         player.displayClientMessage(Component.translatable("message.golempets.summon.success"), false);
         return InteractionResult.CONSUME;
 
+    }
+
+    /**
+     * Добавляет во всплывающую подсказку предмета информацию о сохранённом здоровье упакованного голема.
+     */
+    @Override
+    public void appendHoverText(
+            ItemStack stack,
+            Item.TooltipContext context,
+            List<Component> tooltipComponents,
+            TooltipFlag tooltipFlag
+    ) {
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+
+        GolemSummonData savedData = stack.get(ModDataComponents.GOLEM_SUMMON_DATA.get());
+        if (savedData != null) {
+            String formattedHp = String.format(Locale.ROOT, "%.1f", savedData.savedHealth());
+            tooltipComponents.add(
+                    Component.translatable("tooltip.golempets.saved_health", formattedHp)
+                            .withStyle(ChatFormatting.GRAY)
+            );
+        }
     }
 }

@@ -16,5 +16,7 @@
   "message.golempets.problem.storage_full": "Golem stopped: bound storage is full.",
   "message.golempets.problem.no_seeds": "Farmer golem stopped: out of seeds.",
   "message.golempets.problem.category_full": "Logistician golem stopped: target category storage is full.",
-  "message.golempets.problem.path_blocked": "Golem stopped: path to target is blocked."
+  "message.golempets.problem.path_blocked": "Golem stopped: path to target is blocked.",
+  "message.golempets.golem.packed": "Golem packed into summon item.",
+  "tooltip.golempets.saved_health": "Saved health: %s HP"
 }

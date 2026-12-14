@@ -2,10 +2,12 @@ package ru.voltusv.golempets.golem.farmer;
 
 import ru.voltusv.golempets.golem.core.AbstractHelperGolem;
 import ru.voltusv.golempets.golem.core.domain.ProblemCode;
+import ru.voltusv.golempets.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
 
@@ -35,6 +37,11 @@ public class FarmerGolemEntity extends AbstractHelperGolem {
             getInventory().setItem(0, new ItemStack(Items.WHEAT_SEEDS, 16));
             setStarterItemsGiven(true);
         }
+    }
+
+    @Override
+    public Item getSummonItem() {
+        return ModItems.FARMER_GOLEM_ITEM.get();
     }
 
 }

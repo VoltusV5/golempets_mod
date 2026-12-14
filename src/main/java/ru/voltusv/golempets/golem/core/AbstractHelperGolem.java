@@ -17,12 +17,17 @@ import ru.voltusv.golempets.golem.core.domain.OwnershipGuard;
 import net.minecraft.world.entity.player.Player;
 import ru.voltusv.golempets.golem.core.domain.ProblemCode;
 import ru.voltusv.golempets.network.ModPayloads;
+import ru.voltusv.golempets.persistence.GolemSummonData;
+import ru.voltusv.golempets.registry.ModDataComponents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -138,7 +143,15 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
      * @param owner игрок-владелец голема
      */
     protected void packToItem(ServerPlayer owner) {
+        ItemStack summonStack = new ItemStack(getSummonItem());
+        summonStack.set(ModDataComponents.GOLEM_SUMMON_DATA.get(), GolemSummonData.fromEntity(this));
 
+        if (!owner.getInventory().add(summonStack)) {
+            owner.drop(summonStack, false);
+        }
+
+        ModPayloads.sendFeedback(owner, true, "message.golempets.golem.packed");
+        this.discard();
     }
 
     /**
@@ -240,6 +253,20 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     protected void onNeedsHelpTick() {}
 
     /**
+     * Записывает специфичные для профессии настройки голема в NBT (используется при упаковке в предмет и сохранении мира).
+     *
+     * @param tag целевой NBT-тег настроек профессии
+     */
+    public void writeProfessionData(CompoundTag tag) {}
+
+    /**
+     * Считывает специфичные для профессии настройки голема из NBT при восстановлении из предмета или загрузке мира.
+     *
+     * @param tag NBT-тег с сохранёнными настройками профессии
+     */
+    public void readProfessionData(CompoundTag tag) {}
+
+    /**
      * Выполняет один шаг рабочей логики конкретной профессии голема.
      */
     protected abstract void tickProfession();
@@ -250,5 +277,12 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
      * @param canonicalPos каноническая позиция привязанного контейнера
      */
     public abstract void onStorageRebound(BlockPos canonicalPos);
+
+    /**
+     * Возвращает предмет призыва, соответствующий данной профессии голема.
+     *
+     * @return предмет призыва для упаковки по {@code Shift + ПКМ}
+     */
+    public abstract Item getSummonItem();
 
 }
