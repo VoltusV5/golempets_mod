@@ -3,6 +3,8 @@ package ru.voltusv.golempets.golem.farmer;
 import ru.voltusv.golempets.golem.core.AbstractHelperGolem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 
@@ -18,6 +20,19 @@ public class FarmerGolemEntity extends AbstractHelperGolem {
     protected void tickProfession() {}
 
     @Override
-    public void onStorageRebound(BlockPos canonicalPos) {}
+    public void onStorageRebound(BlockPos canonicalPos) {
+        setBoundStoragePos(canonicalPos);
+    }
+
+    /**
+     * При первом призыве однократно выдаёт голему-фермеру 16 стартовых семян пшеницы в нулевой слот инвентаря.
+     */
+    @Override
+    public void onFirstSummon() {
+        if (!isStarterItemsGiven()) {
+            getInventory().setItem(0, new ItemStack(Items.WHEAT_SEEDS, 16));
+            setStarterItemsGiven(true);
+        }
+    }
 
 }

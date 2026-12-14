@@ -32,6 +32,7 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     private String taskPhase = "NONE";
     private BlockPos targetPos = null;
     private boolean starterItemsGiven = false;
+    private BlockPos boundStoragePos = null;
     private final NotificationDeduplicator notificationDeduplicator = new NotificationDeduplicator();
     private final SimpleContainer inventory = new SimpleContainer(6);
 
@@ -101,6 +102,7 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     public boolean isStarterItemsGiven() { return this.starterItemsGiven; }
     public NotificationDeduplicator getNotificationDeduplicator() { return this.notificationDeduplicator; }
     public SimpleContainer getInventory() { return this.inventory; }
+    public BlockPos getBoundStoragePos() { return this.boundStoragePos; }
 
     public void setOwnerUuid(UUID ownerUuid) { this.ownerUuid = ownerUuid; }
     public void setState(GolemState state) { this.state = state; }
@@ -122,7 +124,15 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     public void setTaskPhase(String taskPhase) { this.taskPhase = taskPhase; }
     public void setTargetPos(BlockPos targetPos) { this.targetPos = targetPos; }
     public void setStarterItemsGiven(boolean starterItemsGiven) { this.starterItemsGiven = starterItemsGiven; }
+    public void setBoundStoragePos(BlockPos boundStoragePos) { this.boundStoragePos = boundStoragePos; }
 
+    /**
+     * Выполняет однократную инициализацию голема при первом призыве из свежескрафченного предмета.
+     * По умолчанию помечает, что стартовые предметы выданы; профессии могут переопределять метод.
+     */
+    public void onFirstSummon() {
+        setStarterItemsGiven(true);
+    }
     /**
      * Периодический хук (раз в секунду) в состоянии {@link GolemState#IDLE} для проверки появления новых задач.
      */

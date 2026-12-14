@@ -17,5 +17,7 @@ public class LogisticianGolemEntity extends AbstractHelperGolem {
     protected void tickProfession() {}
 
     @Override
-    public void onStorageRebound(BlockPos canonicalPos) {}
+    public void onStorageRebound(BlockPos canonicalPos) {
+        setBoundStoragePos(canonicalPos);
+    }
 }

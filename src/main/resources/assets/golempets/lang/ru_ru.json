@@ -4,5 +4,7 @@
   "item.golempets.farmer_golem_item": "Форма Фермера",
   "item.golempets.logistician_golem_item": "Форма Логиста",
   "entity.golempets.farmer_golem": "Голем-фермер",
-  "entity.golempets.logistician_golem": "Голем-логист"
+  "entity.golempets.logistician_golem": "Голем-логист",
+  "message.golempets.summon.invalid_storage": "Нажмите ПКМ по сундуку или бочке, чтобы призвать голема.",
+  "message.golempets.summon.success": "Голем призван и привязан к хранилищу"
 }

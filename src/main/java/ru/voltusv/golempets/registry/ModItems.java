@@ -5,6 +5,8 @@ import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import ru.voltusv.golempets.golem.core.GolemSummonItem;
+import ru.voltusv.golempets.registry.ModEntities;
 
 
 /**
@@ -23,12 +25,12 @@ public class ModItems {
     /** Предмет призыва голема-фермера (размер стака 1 для хранения состояния голема). */
     public static final DeferredItem<Item> FARMER_GOLEM_ITEM = ITEMS.register(
         "farmer_golem_item",
-        () -> new Item(new Item.Properties().stacksTo(1))
+        () -> new GolemSummonItem(ModEntities.FARMER_GOLEM, new Item.Properties().stacksTo(1))
     );
     /** Предмет призыва голема-логиста (размер стака 1 для хранения состояния голема). */
     public static final DeferredItem<Item> LOGISTICIAN_GOLEM_ITEM = ITEMS.register(
         "logistician_golem_item",
-        () -> new Item(new Item.Properties().stacksTo(1))
+        () -> new GolemSummonItem(ModEntities.LOGISTICIAN_GOLEM, new Item.Properties().stacksTo(1))
     );
 
     /**
