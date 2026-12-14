@@ -6,5 +6,15 @@
   "entity.golempets.farmer_golem": "Голем-фермер",
   "entity.golempets.logistician_golem": "Голем-логист",
   "message.golempets.summon.invalid_storage": "Нажмите ПКМ по сундуку или бочке, чтобы призвать голема.",
-  "message.golempets.summon.success": "Голем призван и привязан к хранилищу"
+  "message.golempets.summon.success": "Голем призван и привязан к хранилищу",
+  "message.golempets.error.not_owner": "Этот голем принадлежит другому игроку.",
+  "message.golempets.bind.started": "Режим привязки: нажмите ПКМ по сундуку или бочке (Shift + ПКМ — отмена).",
+  "message.golempets.bind.success": "Хранилище успешно привязано к голему!",
+  "message.golempets.bind.cancelled": "Привязка хранилища отменена.",
+  "message.golempets.bind.expired": "Время выбора хранилища истекло.",
+  "message.golempets.problem.storage_broken": "Голем остановился: привязанное хранилище сломано или недоступно.",
+  "message.golempets.problem.storage_full": "Голем остановился: привязанное хранилище заполнено.",
+  "message.golempets.problem.no_seeds": "Голем-фермер остановился: закончились семена.",
+  "message.golempets.problem.category_full": "Голем-логист остановился: целевой сундук категории заполнен.",
+  "message.golempets.problem.path_blocked": "Голем остановился: путь к цели заблокирован."
 }

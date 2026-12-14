@@ -1,6 +1,7 @@
 package ru.voltusv.golempets.golem.logistician;
 
 import ru.voltusv.golempets.golem.core.AbstractHelperGolem;
+import ru.voltusv.golempets.golem.core.domain.ProblemCode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -19,5 +20,6 @@ public class LogisticianGolemEntity extends AbstractHelperGolem {
     @Override
     public void onStorageRebound(BlockPos canonicalPos) {
         setBoundStoragePos(canonicalPos);
+        resolveProblem(ProblemCode.STORAGE_BROKEN, "");
     }
 }

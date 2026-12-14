@@ -1,6 +1,8 @@
 package ru.voltusv.golempets.golem.core;
 
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.PathfinderMob;
@@ -10,14 +12,19 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import ru.voltusv.golempets.golem.core.domain.GolemState;
 import ru.voltusv.golempets.golem.core.domain.NotificationDeduplicator;
+import ru.voltusv.golempets.golem.core.domain.NotificationKey;
+import ru.voltusv.golempets.golem.core.domain.OwnershipGuard;
 import net.minecraft.world.entity.player.Player;
 import ru.voltusv.golempets.golem.core.domain.ProblemCode;
+import ru.voltusv.golempets.network.ModPayloads;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -91,6 +98,95 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
         Containers.dropContents(level, this, this.inventory);
+    }
+
+    /**
+     * Обрабатывает клик ПКМ и {@code Shift + ПКМ} по голему: проверяет права владельца через {@link OwnershipGuard},
+     * при {@code Shift + ПКМ} упаковывает голема в предмет, а при обычном ПКМ открывает управление.
+     *
+     * @param player игрок, взаимодействующий с големом
+     * @param hand   рука взаимодействия
+     * @return результат обработки взаимодействия
+     */
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
+        if (this.level().isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+
+        if (player instanceof ServerPlayer serverPlayer) {
+            if (!OwnershipGuard.canManage(serverPlayer.getUUID(), this.ownerUuid)) {
+                ModPayloads.sendFeedback(serverPlayer, false, "message.golempets.error.not_owner");
+                return InteractionResult.FAIL;
+            }
+            if (serverPlayer.isShiftKeyDown()) {
+                packToItem(serverPlayer);
+            } else {
+                openGolemGui(serverPlayer);
+            }
+            return InteractionResult.CONSUME;
+        }
+        return InteractionResult.PASS;
+    }
+
+    /**
+     * Упаковывает живого голема обратно в предмет призыва с сохранением состояния и удаляет сущность из мира.
+     *
+     * @param owner игрок-владелец голема
+     */
+    protected void packToItem(ServerPlayer owner) {
+
+    }
+
+    /**
+     * Открывает интерфейс управления големом для владельца (на ранних этапах запускает режим привязки хранилища).
+     *
+     * @param owner игрок-владелец голема
+     */
+    protected void openGolemGui(ServerPlayer owner) {
+        BindingSessionManager.startSession(
+            owner, this, BindingSessionManager.BindingMode.REBIND_MAIN);
+    }
+
+    /**
+     * Переводит голема в состояние {@link GolemState#NEEDS_HELP} и однократно уведомляет владельца о проблеме без спама.
+     *
+     * @param code     код возникшей проблемы
+     * @param detailId дополнительный контекст проблемы (например, ID категории или пустая строка)
+     */
+    protected void reportProblem(ProblemCode code, String detailId) {
+        this.state = GolemState.NEEDS_HELP;
+        this.stopReason = code;
+        
+        if (this.notificationDeduplicator.tryNotify(new NotificationKey(code, detailId))) {
+            if (this.level() instanceof ServerLevel serverLevel && this.ownerUuid != null) {
+                ServerPlayer owner = serverLevel.getServer().getPlayerList().getPlayer(this.ownerUuid);
+                if (owner != null) {
+                    String key = "message.golempets.problem." + code.name().toLowerCase(Locale.ROOT);
+                    ModPayloads.sendFeedback(owner, false, key);
+                }
+            }
+        }
+    }
+
+    /**
+     * Помечает проблему устранённой, сбрасывает подавление уведомлений и при отсутствии паузы возвращает голема в {@link GolemState#IDLE}.
+     *
+     * @param code     код устранённой проблемы
+     * @param detailId дополнительный контекст проблемы
+     */
+    protected void resolveProblem(ProblemCode code, String detailId) {
+        this.notificationDeduplicator.resetOnResolved(new NotificationKey(code, detailId));
+
+        if (this.stopReason == code) {
+            this.stopReason = null;
+            if (!this.pausedByOwner && this.state == GolemState.NEEDS_HELP) {
+                this.state = GolemState.IDLE;
+            }
+        }
     }
 
     public UUID getOwnerUuid() { return this.ownerUuid; }

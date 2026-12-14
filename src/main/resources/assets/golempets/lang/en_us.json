@@ -6,5 +6,15 @@
   "entity.golempets.farmer_golem": "Farmer Golem",
   "entity.golempets.logistician_golem": "Logistician Golem",
   "message.golempets.summon.invalid_storage": "Right-click a chest or barrel to summon the golem.",
-  "message.golempets.summon.success": "Golem summoned and bound to the storage!"
+  "message.golempets.summon.success": "Golem summoned and bound to the storage!",
+  "message.golempets.error.not_owner": "This golem belongs to another player.",
+  "message.golempets.bind.started": "Binding mode: right-click a chest or barrel (Shift + right-click to cancel).",
+  "message.golempets.bind.success": "Storage successfully bound to the golem!",
+  "message.golempets.bind.cancelled": "Storage binding cancelled.",
+  "message.golempets.bind.expired": "Storage binding timed out.",
+  "message.golempets.problem.storage_broken": "Golem stopped: bound storage is broken or unavailable.",
+  "message.golempets.problem.storage_full": "Golem stopped: bound storage is full.",
+  "message.golempets.problem.no_seeds": "Farmer golem stopped: out of seeds.",
+  "message.golempets.problem.category_full": "Logistician golem stopped: target category storage is full.",
+  "message.golempets.problem.path_blocked": "Golem stopped: path to target is blocked."
 }
