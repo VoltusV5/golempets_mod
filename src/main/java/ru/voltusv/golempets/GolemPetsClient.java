@@ -1,10 +1,10 @@
 package ru.voltusv.golempets;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import ru.voltusv.golempets.client.PlaceholderGolemRenderer;
 import ru.voltusv.golempets.registry.ModEntities;
@@ -17,8 +17,7 @@ import ru.voltusv.golempets.registry.ModEntities;
 @EventBusSubscriber(modid = GolemPets.MODID, value = Dist.CLIENT)
 public class GolemPetsClient {
 
-    public GolemPetsClient(ModContainer container) {
-    }
+    public GolemPetsClient(ModContainer container) {}
 
     /**
      * Регистрирует рендереры для всех сущностей модификации на клиенте.

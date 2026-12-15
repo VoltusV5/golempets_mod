@@ -1,28 +1,26 @@
 package ru.voltusv.golempets.golem.core;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Supplier;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-
-import java.util.Locale;
-import java.util.function.Supplier;
 import ru.voltusv.golempets.golem.core.domain.GolemState;
 import ru.voltusv.golempets.persistence.GolemSummonData;
 import ru.voltusv.golempets.registry.ModDataComponents;
 import ru.voltusv.golempets.storage.CanonicalBlockPos;
 import ru.voltusv.golempets.storage.NeoForgeStorageAdapter;
 import ru.voltusv.golempets.storage.StorageStatus;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.server.level.ServerLevel;
-import java.util.List;
-
 
 /**
  * Универсальный предмет призыва голема-помощника.
@@ -38,7 +36,9 @@ public class GolemSummonItem extends Item {
      * @param entityTypeSupplier поставщик зарегистрированного типа сущности голема
      * @param properties         свойства предмета (размер стака должен быть равен 1)
      */
-    public GolemSummonItem(Supplier<? extends EntityType<? extends AbstractHelperGolem>> entityTypeSupplier, Item.Properties properties) {
+    public GolemSummonItem(
+            Supplier<? extends EntityType<? extends AbstractHelperGolem>> entityTypeSupplier,
+            Item.Properties properties) {
         super(properties);
         this.entityTypeSupplier = entityTypeSupplier;
     }
@@ -57,11 +57,17 @@ public class GolemSummonItem extends Item {
         BlockPos clickedPos = context.getClickedPos();
         Player player = context.getPlayer();
 
-        if (player == null) { return InteractionResult.PASS; }
+        if (player == null) {
+            return InteractionResult.PASS;
+        }
 
-        if (level.isClientSide()) { return InteractionResult.SUCCESS; }
-        if (!(level instanceof ServerLevel serverLevel)) { return InteractionResult.PASS; }
-        
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return InteractionResult.PASS;
+        }
+
         NeoForgeStorageAdapter storageAdapter = new NeoForgeStorageAdapter(serverLevel);
         StorageStatus status = storageAdapter.probe(CanonicalBlockPos.toBlockCoords((clickedPos)));
         if (status != StorageStatus.AVAILABLE) {
@@ -89,10 +95,11 @@ public class GolemSummonItem extends Item {
 
         serverLevel.addFreshEntity(golem);
 
-        if (!player.getAbilities().instabuild) { stack.shrink(1); }
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
+        }
         player.displayClientMessage(Component.translatable("message.golempets.summon.success"), false);
         return InteractionResult.CONSUME;
-
     }
 
     /**
@@ -100,20 +107,14 @@ public class GolemSummonItem extends Item {
      */
     @Override
     public void appendHoverText(
-            ItemStack stack,
-            Item.TooltipContext context,
-            List<Component> tooltipComponents,
-            TooltipFlag tooltipFlag
-    ) {
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
 
         GolemSummonData savedData = stack.get(ModDataComponents.GOLEM_SUMMON_DATA.get());
         if (savedData != null) {
             String formattedHp = String.format(Locale.ROOT, "%.1f", savedData.savedHealth());
-            tooltipComponents.add(
-                    Component.translatable("tooltip.golempets.saved_health", formattedHp)
-                            .withStyle(ChatFormatting.GRAY)
-            );
+            tooltipComponents.add(Component.translatable("tooltip.golempets.saved_health", formattedHp)
+                    .withStyle(ChatFormatting.GRAY));
         }
     }
 }

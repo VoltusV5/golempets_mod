@@ -1,7 +1,7 @@
 package ru.voltusv.golempets.golem.core.domain;
 
-import java.util.Set;
 import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Механизм защиты от спама одинаковыми уведомлениями голема в игровой чат.

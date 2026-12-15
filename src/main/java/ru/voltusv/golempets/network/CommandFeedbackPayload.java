@@ -15,7 +15,7 @@ import ru.voltusv.golempets.GolemPets;
  */
 public record CommandFeedbackPayload(boolean ok, String messageKey) implements CustomPacketPayload {
     /** Тип пакета в сетевом протоколе NeoForge. */
-    public static final CustomPacketPayload.Type<CommandFeedbackPayload> TYPE = 
+    public static final CustomPacketPayload.Type<CommandFeedbackPayload> TYPE =
             new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(GolemPets.MODID, "command_feedback"));
 
     /** Кодек сериализации пакета для передачи по сети. */
@@ -24,8 +24,7 @@ public record CommandFeedbackPayload(boolean ok, String messageKey) implements C
             CommandFeedbackPayload::ok,
             ByteBufCodecs.STRING_UTF8,
             CommandFeedbackPayload::messageKey,
-            CommandFeedbackPayload::new
-    );
+            CommandFeedbackPayload::new);
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

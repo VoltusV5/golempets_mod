@@ -6,8 +6,4 @@ package ru.voltusv.golempets.golem.core.domain;
  * @param code     код возникшей проблемы
  * @param detailId дополнительный идентификатор контекста (например, ID категории или пустая строка)
  */
-public record NotificationKey(
-    ProblemCode code,
-    String detailId
-) {
-}
+public record NotificationKey(ProblemCode code, String detailId) {}

@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.properties.ChestType;
  * Гарантирует, что обе половины двойного сундука всегда приводятся к единой координате.
  */
 public class CanonicalBlockPos {
-    
+
     /**
      * Возвращает каноническую позицию контейнера: для двойного сундука — минимальную из координат двух половин,
      * для одиночного сундука или бочки — исходную позицию.
@@ -23,8 +23,7 @@ public class CanonicalBlockPos {
     public static BlockPos of(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
 
-        if (state.getBlock() instanceof ChestBlock 
-                && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+        if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
             BlockPos otherPos = pos.relative(ChestBlock.getConnectedDirection(state));
             return pos.compareTo(otherPos) < 0 ? pos : otherPos;
         }

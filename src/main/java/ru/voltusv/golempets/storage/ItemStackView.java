@@ -7,15 +7,9 @@ package ru.voltusv.golempets.storage;
  * @param count        количество предметов в стопке
  * @param maxStackSize максимальный размер стопки для данного предмета
  */
-public record ItemStackView (
-    String itemId,
-    int count,
-    int maxStackSize
-) {
+public record ItemStackView(String itemId, int count, int maxStackSize) {
     /** Константа пустой стопки предметов. */
-    public static final ItemStackView EMPTY = new ItemStackView(
-        "", 0, 0
-    );
+    public static final ItemStackView EMPTY = new ItemStackView("", 0, 0);
 
     /**
      * Проверяет, является ли стопка пустой.

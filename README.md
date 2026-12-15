@@ -11,3 +11,5 @@ https://neoforged.net/mod-generator/
 
 magic nums
 doc strings
+
+./gradlew spotlessApply

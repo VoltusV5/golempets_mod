@@ -1,5 +1,14 @@
 package ru.voltusv.golempets.golem.core;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -10,18 +19,6 @@ import ru.voltusv.golempets.network.ModPayloads;
 import ru.voltusv.golempets.storage.CanonicalBlockPos;
 import ru.voltusv.golempets.storage.NeoForgeStorageAdapter;
 import ru.voltusv.golempets.storage.StorageStatus;
-
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.Map;
-
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
-
 
 /**
  * Серверный менеджер сессий привязки и перепривязки хранилищ големов по клику ПКМ.
@@ -46,6 +43,7 @@ public class BindingSessionManager {
      * @param expiresAtMillis момент истечения таймаута сессии (в миллисекундах Unix-времени)
      */
     public record BindingSession(UUID golemUuid, BindingMode mode, long expiresAtMillis) {}
+
     private static final Map<UUID, BindingSession> SESSIONS = new ConcurrentHashMap<>();
     private static final long SESSION_DURATION_MS = 30_000L;
 
@@ -93,12 +91,12 @@ public class BindingSessionManager {
         }
 
         Entity entity = level.getEntity(session.golemUuid());
-        if (!(entity instanceof AbstractHelperGolem golem) 
-            || !golem.isAlive() 
-            || !OwnershipGuard.canManage(player.getUUID(), golem.getOwnerUuid())) {
-                cancel(player.getUUID());
-                return false;
-            }
+        if (!(entity instanceof AbstractHelperGolem golem)
+                || !golem.isAlive()
+                || !OwnershipGuard.canManage(player.getUUID(), golem.getOwnerUuid())) {
+            cancel(player.getUUID());
+            return false;
+        }
 
         NeoForgeStorageAdapter storageAdapter = new NeoForgeStorageAdapter(level);
         StorageStatus status = storageAdapter.probe(CanonicalBlockPos.toBlockCoords((clickedPos)));
@@ -125,10 +123,9 @@ public class BindingSessionManager {
         if (event.getHand() != InteractionHand.MAIN_HAND) {
             return;
         }
-        if (!(event.getEntity() instanceof ServerPlayer player) ||
-            !(event.getLevel() instanceof ServerLevel level)) {
-                return;
-            }
+        if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
 
         UUID playerId = player.getUUID();
 

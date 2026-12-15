@@ -7,5 +7,4 @@ package ru.voltusv.golempets.storage;
  * @param y координата по оси Y
  * @param z координата по оси Z
  */
-public record BlockCoords(int x, int y, int z) {
-}
+public record BlockCoords(int x, int y, int z) {}

@@ -15,4 +15,3 @@ public enum ProblemCode {
     /** Не удалось построить путь к целевой точке. */
     PATH_BLOCKED
 }
-

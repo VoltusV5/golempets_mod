@@ -21,16 +21,12 @@ public class ModPayloads {
         PayloadRegistrar registrar = event.registrar("1");
 
         registrar.playToClient(
-                CommandFeedbackPayload.TYPE,
-                CommandFeedbackPayload.STREAM_CODEC,
-                ModPayloads::handleClient
-        );
+                CommandFeedbackPayload.TYPE, CommandFeedbackPayload.STREAM_CODEC, ModPayloads::handleClient);
     }
 
     private static void handleClient(CommandFeedbackPayload payload, IPayloadContext context) {
-        context.enqueueWork(() ->
-                context.player().displayClientMessage(Component.translatable(payload.messageKey()), false)
-        );
+        context.enqueueWork(
+                () -> context.player().displayClientMessage(Component.translatable(payload.messageKey()), false));
     }
 
     /**

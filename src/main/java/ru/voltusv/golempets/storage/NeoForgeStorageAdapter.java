@@ -1,23 +1,22 @@
 package ru.voltusv.golempets.storage;
 
-import java.util.Objects;
-import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-
 
 /**
  * Реализация {@link StorageAdapter} для серверного мира Minecraft поверх NeoForge {@link IItemHandler}.
@@ -33,25 +32,22 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
      * @param level серверный мир, в котором выполняется работа с хранилищами
      */
     public NeoForgeStorageAdapter(ServerLevel level) {
-        this.level = Objects.requireNonNull(
-            level, "level must not be null");
+        this.level = Objects.requireNonNull(level, "level must not be null");
     }
 
     private static boolean isSupportedBlock(BlockState state) {
-        return state.getBlock() instanceof ChestBlock 
-            || state.getBlock() instanceof BarrelBlock;
+        return state.getBlock() instanceof ChestBlock || state.getBlock() instanceof BarrelBlock;
     }
 
     private Optional<IItemHandler> resolveHandler(BlockPos pos) {
         if (!level.isLoaded(pos)) {
             return Optional.empty();
-        } 
+        }
         if (!isSupportedBlock(level.getBlockState(pos))) {
             return Optional.empty();
         }
 
-        IItemHandler handler = level.getCapability(
-            Capabilities.ItemHandler.BLOCK, pos, null);
+        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
         return Optional.ofNullable(handler);
     }
 
@@ -65,7 +61,7 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
 
         if (!level.isLoaded(blockPos)) {
             return StorageStatus.UNLOADED;
-        } 
+        }
 
         BlockState state = level.getBlockState(blockPos);
 
@@ -85,13 +81,14 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
     }
 
     @Override
-    public ItemStackView insert(
-        BlockCoords pos, ItemStackView stack, boolean simulate) {
+    public ItemStackView insert(BlockCoords pos, ItemStackView stack, boolean simulate) {
         if (stack == null || stack.isEmpty()) {
             return ItemStackView.empty();
         }
 
-        if (pos == null) { return stack; }
+        if (pos == null) {
+            return stack;
+        }
 
         ResourceLocation itemId = ResourceLocation.tryParse(stack.itemId());
         if (itemId == null) {
@@ -112,13 +109,11 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
             return ItemStackView.empty();
         }
 
-        return new ItemStackView(
-            stack.itemId(), remainder.getCount(), remainder.getMaxStackSize());
+        return new ItemStackView(stack.itemId(), remainder.getCount(), remainder.getMaxStackSize());
     }
 
     @Override
-    public List<ItemStackView> extractSlot(
-                    BlockCoords pos, int slot, int maxCount, boolean simulate) {
+    public List<ItemStackView> extractSlot(BlockCoords pos, int slot, int maxCount, boolean simulate) {
 
         if (pos == null || maxCount <= 0 || slot < 0) {
             return List.of();
@@ -142,21 +137,16 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
             return List.of();
         }
 
-        ResourceLocation itemName = BuiltInRegistries.ITEM.getKey(
-            extracted.getItem());
+        ResourceLocation itemName = BuiltInRegistries.ITEM.getKey(extracted.getItem());
 
-        ItemStackView resultView = new ItemStackView(
-            itemName.toString(),
-            extracted.getCount(),
-            extracted.getMaxStackSize()
-        );
+        ItemStackView resultView =
+                new ItemStackView(itemName.toString(), extracted.getCount(), extracted.getMaxStackSize());
 
         return List.of(resultView);
     }
 
     @Override
-    public List<ItemStackView> extract(
-            BlockCoords pos, String itemId, int maxCount, boolean simulate) {
+    public List<ItemStackView> extract(BlockCoords pos, String itemId, int maxCount, boolean simulate) {
         if (pos == null || maxCount <= 0 || itemId == null || itemId.isEmpty()) {
             return List.of();
         }
@@ -182,7 +172,9 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
         int remaining = maxCount;
 
         for (int slot = 0; slot < handler.getSlots(); slot++) {
-            if (remaining <= 0) { break; }
+            if (remaining <= 0) {
+                break;
+            }
 
             ItemStack stackInSlot = handler.getStackInSlot(slot);
             if (stackInSlot.isEmpty() || !stackInSlot.is(targetItem)) {
@@ -191,11 +183,7 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
 
             ItemStack extracted = handler.extractItem(slot, remaining, simulate);
             if (!extracted.isEmpty()) {
-                result.add(new ItemStackView(
-                    itemId,
-                    extracted.getCount(),
-                    extracted.getMaxStackSize()
-                ));
+                result.add(new ItemStackView(itemId, extracted.getCount(), extracted.getMaxStackSize()));
             }
             remaining -= extracted.getCount();
         }
@@ -205,16 +193,24 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
 
     @Override
     public int countItem(BlockCoords pos, String itemId) {
-        if (pos == null || itemId == null || itemId.isEmpty()) { return 0; }
+        if (pos == null || itemId == null || itemId.isEmpty()) {
+            return 0;
+        }
         ResourceLocation id = ResourceLocation.tryParse(itemId);
-        if (id == null) { return 0; }
+        if (id == null) {
+            return 0;
+        }
 
         Item targetItem = BuiltInRegistries.ITEM.get(id);
-        if (targetItem == Items.AIR) { return 0; }
+        if (targetItem == Items.AIR) {
+            return 0;
+        }
 
         BlockPos blockPos = CanonicalBlockPos.toBlockPos(pos);
         Optional<IItemHandler> handlerOptional = resolveHandler(blockPos);
-        if (handlerOptional.isEmpty()) { return 0; }
+        if (handlerOptional.isEmpty()) {
+            return 0;
+        }
 
         IItemHandler handler = handlerOptional.get();
 
@@ -224,7 +220,7 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
             ItemStack stackInSlot = handler.getStackInSlot(slot);
             if (!stackInSlot.isEmpty() && stackInSlot.is(targetItem)) {
                 total += stackInSlot.getCount();
-            } 
+            }
         }
 
         return total;
@@ -232,10 +228,14 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
 
     @Override
     public List<SlotSnapshot> readSlots(BlockCoords pos) {
-        if (pos == null) { return List.of(); }
+        if (pos == null) {
+            return List.of();
+        }
         BlockPos blockPos = CanonicalBlockPos.toBlockPos(pos);
         Optional<IItemHandler> handlerOptional = resolveHandler(blockPos);
-        if (handlerOptional.isEmpty()) { return List.of(); }
+        if (handlerOptional.isEmpty()) {
+            return List.of();
+        }
 
         IItemHandler handler = handlerOptional.get();
 
@@ -249,12 +249,9 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
             if (stackInSlot.isEmpty()) {
                 continue;
             } else {
-                String itemId = BuiltInRegistries.ITEM.getKey(stackInSlot.getItem()).toString();
-                view = new ItemStackView(
-                    itemId,
-                    stackInSlot.getCount(),
-                    stackInSlot.getMaxStackSize()
-                );
+                String itemId =
+                        BuiltInRegistries.ITEM.getKey(stackInSlot.getItem()).toString();
+                view = new ItemStackView(itemId, stackInSlot.getCount(), stackInSlot.getMaxStackSize());
             }
 
             SlotSnapshot slotSnapshot = new SlotSnapshot(slot, view);

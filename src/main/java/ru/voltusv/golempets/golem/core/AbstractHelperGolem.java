@@ -1,40 +1,45 @@
 package ru.voltusv.golempets.golem.core;
 
+import java.util.Locale;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import ru.voltusv.golempets.golem.core.domain.GolemState;
 import ru.voltusv.golempets.golem.core.domain.NotificationDeduplicator;
 import ru.voltusv.golempets.golem.core.domain.NotificationKey;
 import ru.voltusv.golempets.golem.core.domain.OwnershipGuard;
-import net.minecraft.world.entity.player.Player;
 import ru.voltusv.golempets.golem.core.domain.ProblemCode;
 import ru.voltusv.golempets.network.ModPayloads;
 import ru.voltusv.golempets.persistence.GolemSummonData;
 import ru.voltusv.golempets.registry.ModDataComponents;
-import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-
-import java.util.Locale;
-import java.util.UUID;
 
 /**
- * Базовая сущность всех автономных големов-помощников (20 HP, 6 слотов инвентаря, нейтральность к монстрам).
- * Управляет общим конечным автоматом состояний, хранением владельца, анти-спамом уведомлений и выпадением лута при гибели.
+ * Базовая сущность всех автономных големов-помощников (20 HP, 6 слотов
+ * инвентаря, нейтральность к монстрам).
+ * Управляет общим конечным автоматом состояний, хранением владельца,
+ * анти-спамом уведомлений и выпадением лута при гибели.
  */
 public abstract class AbstractHelperGolem extends PathfinderMob {
     private UUID ownerUuid;
@@ -53,15 +58,16 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     }
 
     /**
-     * Формирует базовый набор атрибутов голема-помощника (20 HP, скорость передвижения и радиус обзора).
+     * Формирует базовый набор атрибутов голема-помощника (20 HP, скорость
+     * передвижения и радиус обзора).
      *
      * @return построитель атрибутов сущности
      */
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-        .add(Attributes.MAX_HEALTH, 20.0)
-        .add(Attributes.MOVEMENT_SPEED, 0.25)
-        .add(Attributes.FOLLOW_RANGE, 24.0);
+                .add(Attributes.MAX_HEALTH, 20.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.25)
+                .add(Attributes.FOLLOW_RANGE, 24.0);
     }
 
     @Override
@@ -76,7 +82,8 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     }
 
     /**
-     * Выполняет один серверный такт жизненного цикла голема в соответствии с его текущим {@link GolemState}.
+     * Выполняет один серверный такт жизненного цикла голема в соответствии с его
+     * текущим {@link GolemState}.
      */
     @Override
     public void customServerAiStep() {
@@ -86,12 +93,16 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
             this.state = GolemState.PAUSED;
             return;
         } else {
-            if (this.state == GolemState.WORKING) { tickProfession(); }
-            else if (this.state == GolemState.IDLE) {
-                if (this.tickCount % 20 == 0) { onIdleTick(); }
-            }
-            else if (this.state == GolemState.NEEDS_HELP) {
-                if (this.tickCount % 20 == 0) { onNeedsHelpTick(); }
+            if (this.state == GolemState.WORKING) {
+                tickProfession();
+            } else if (this.state == GolemState.IDLE) {
+                if (this.tickCount % 20 == 0) {
+                    onIdleTick();
+                }
+            } else if (this.state == GolemState.NEEDS_HELP) {
+                if (this.tickCount % 20 == 0) {
+                    onNeedsHelpTick();
+                }
             }
         }
     }
@@ -106,8 +117,10 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     }
 
     /**
-     * Обрабатывает клик ПКМ и {@code Shift + ПКМ} по голему: проверяет права владельца через {@link OwnershipGuard},
-     * при {@code Shift + ПКМ} упаковывает голема в предмет, а при обычном ПКМ открывает управление.
+     * Обрабатывает клик ПКМ и {@code Shift + ПКМ} по голему: проверяет права
+     * владельца через {@link OwnershipGuard},
+     * при {@code Shift + ПКМ} упаковывает голема в предмет, а при обычном ПКМ
+     * открывает управление.
      *
      * @param player игрок, взаимодействующий с големом
      * @param hand   рука взаимодействия
@@ -138,7 +151,8 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     }
 
     /**
-     * Упаковывает живого голема обратно в предмет призыва с сохранением состояния и удаляет сущность из мира.
+     * Упаковывает живого голема обратно в предмет призыва с сохранением состояния и
+     * удаляет сущность из мира.
      *
      * @param owner игрок-владелец голема
      */
@@ -155,25 +169,27 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     }
 
     /**
-     * Открывает интерфейс управления големом для владельца (на ранних этапах запускает режим привязки хранилища).
+     * Открывает интерфейс управления големом для владельца (на ранних этапах
+     * запускает режим привязки хранилища).
      *
      * @param owner игрок-владелец голема
      */
     protected void openGolemGui(ServerPlayer owner) {
-        BindingSessionManager.startSession(
-            owner, this, BindingSessionManager.BindingMode.REBIND_MAIN);
+        BindingSessionManager.startSession(owner, this, BindingSessionManager.BindingMode.REBIND_MAIN);
     }
 
     /**
-     * Переводит голема в состояние {@link GolemState#NEEDS_HELP} и однократно уведомляет владельца о проблеме без спама.
+     * Переводит голема в состояние {@link GolemState#NEEDS_HELP} и однократно
+     * уведомляет владельца о проблеме без спама.
      *
      * @param code     код возникшей проблемы
-     * @param detailId дополнительный контекст проблемы (например, ID категории или пустая строка)
+     * @param detailId дополнительный контекст проблемы (например, ID категории или
+     *                 пустая строка)
      */
     protected void reportProblem(ProblemCode code, String detailId) {
         this.state = GolemState.NEEDS_HELP;
         this.stopReason = code;
-        
+
         if (this.notificationDeduplicator.tryNotify(new NotificationKey(code, detailId))) {
             if (this.level() instanceof ServerLevel serverLevel && this.ownerUuid != null) {
                 ServerPlayer owner = serverLevel.getServer().getPlayerList().getPlayer(this.ownerUuid);
@@ -186,7 +202,8 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     }
 
     /**
-     * Помечает проблему устранённой, сбрасывает подавление уведомлений и при отсутствии паузы возвращает голема в {@link GolemState#IDLE}.
+     * Помечает проблему устранённой, сбрасывает подавление уведомлений и при
+     * отсутствии паузы возвращает голема в {@link GolemState#IDLE}.
      *
      * @param code     код устранённой проблемы
      * @param detailId дополнительный контекст проблемы
@@ -202,65 +219,149 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
         }
     }
 
-    public UUID getOwnerUuid() { return this.ownerUuid; }
-    public GolemState getState() { return this.state; }
-    public boolean isPausedByOwner() { return this.pausedByOwner; }
-    public ProblemCode getStopReason() { return this.stopReason; }
-    public String getTaskPhase() { return this.taskPhase; }
-    public BlockPos getTargetPos() { return this.targetPos; }
-    public boolean isStarterItemsGiven() { return this.starterItemsGiven; }
-    public NotificationDeduplicator getNotificationDeduplicator() { return this.notificationDeduplicator; }
-    public SimpleContainer getInventory() { return this.inventory; }
-    public BlockPos getBoundStoragePos() { return this.boundStoragePos; }
-
-    public void setOwnerUuid(UUID ownerUuid) { this.ownerUuid = ownerUuid; }
-    public void setState(GolemState state) { this.state = state; }
     /**
-     * Ставит голема на ручную паузу или снимает её, переводя из {@link GolemState#PAUSED} обратно в {@link GolemState#IDLE}.
+     * Сохраняет состояние голема (владельца, статус, цель, привязку хранилища, 6
+     * слотов инвентаря и данные профессии)
+     * в NBT при сохранении мира или выгрузке чанка.
      *
-     * @param pausedByOwner {@code true} для постановки на паузу, {@code false} для возобновления
+     * @param tag NBT-тег сущности для записи данных
      */
-    public void setPausedByOwner(boolean pausedByOwner) { 
-        this.pausedByOwner = pausedByOwner; 
-        if (pausedByOwner) { this.state = GolemState.PAUSED; }
-        else {
-            if (this.state == GolemState.PAUSED) {
-                this.state = GolemState.IDLE; 
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+
+        if (this.ownerUuid != null) {
+            tag.putUUID("OwnerUuid", this.ownerUuid);
+        }
+
+        tag.putString("State", this.state.name());
+        tag.putBoolean("PausedByOwner", this.pausedByOwner);
+
+        if (this.stopReason != null) {
+            tag.putString("StopReason", this.stopReason.name());
+        }
+
+        if (this.taskPhase != null) {
+            tag.putString("TaskPhase", this.taskPhase);
+        }
+
+        if (this.targetPos != null) {
+            tag.put("TargetPos", NbtUtils.writeBlockPos(this.targetPos));
+        }
+
+        if (this.boundStoragePos != null) {
+            tag.put("BoundStoragePos", NbtUtils.writeBlockPos(this.boundStoragePos));
+        }
+
+        tag.putBoolean("StarterItemsGiven", this.starterItemsGiven);
+
+        NonNullList<ItemStack> stacks = NonNullList.withSize(6, ItemStack.EMPTY);
+        for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+            stacks.set(i, this.inventory.getItem(i).copy());
+        }
+        CompoundTag invTag = new CompoundTag();
+        ContainerHelper.saveAllItems(invTag, stacks, this.registryAccess());
+        tag.put("Inventory", invTag);
+
+        CompoundTag profTag = new CompoundTag();
+        writeProfessionData(profTag);
+        tag.put("ProfessionData", profTag);
+    }
+
+    /**
+     * Безопасно восстанавливает состояние голема, инвентарь и данные профессии из
+     * NBT при загрузке мира.
+     * Отсутствующие или повреждённые поля заполняются значениями по умолчанию без
+     * сбоя загрузки.
+     *
+     * @param tag NBT-тег сущности с сохранёнными данными
+     */
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+
+        this.ownerUuid = tag.hasUUID("OwnerUuid") ? tag.getUUID("OwnerUuid") : null;
+
+        if (tag.contains("State", Tag.TAG_STRING)) {
+            try {
+                this.state = GolemState.valueOf(tag.getString("State"));
+            } catch (IllegalArgumentException e) {
+                this.state = GolemState.IDLE;
             }
+        } else {
+            this.state = GolemState.IDLE;
+        }
+
+        this.pausedByOwner = tag.getBoolean("PausedByOwner");
+
+        if (tag.contains("StopReason", Tag.TAG_STRING)
+                && !tag.getString("StopReason").isEmpty()) {
+            try {
+                this.stopReason = ProblemCode.valueOf(tag.getString("StopReason"));
+            } catch (IllegalArgumentException e) {
+                this.stopReason = null;
+            }
+        } else {
+            this.stopReason = null;
+        }
+
+        if (tag.contains("TaskPhase", Tag.TAG_STRING)
+                && !tag.getString("TaskPhase").isEmpty()) {
+            this.taskPhase = tag.getString("TaskPhase");
+        } else {
+            this.taskPhase = "NONE";
+        }
+
+        this.targetPos = NbtUtils.readBlockPos(tag, "TargetPos").orElse(null);
+        this.boundStoragePos = NbtUtils.readBlockPos(tag, "BoundStoragePos").orElse(null);
+        this.starterItemsGiven = tag.getBoolean("StarterItemsGiven");
+
+        NonNullList<ItemStack> stacks = NonNullList.withSize(6, ItemStack.EMPTY);
+        if (tag.contains("Inventory", Tag.TAG_COMPOUND)) {
+            ContainerHelper.loadAllItems(tag.getCompound("Inventory"), stacks, this.registryAccess());
+        }
+        for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+            this.inventory.setItem(i, stacks.get(i));
+        }
+
+        if (tag.contains("ProfessionData", Tag.TAG_COMPOUND)) {
+            readProfessionData(tag.getCompound("ProfessionData"));
         }
     }
-    public void setStopReason(ProblemCode stopReason) { this.stopReason = stopReason; }
-    public void setTaskPhase(String taskPhase) { this.taskPhase = taskPhase; }
-    public void setTargetPos(BlockPos targetPos) { this.targetPos = targetPos; }
-    public void setStarterItemsGiven(boolean starterItemsGiven) { this.starterItemsGiven = starterItemsGiven; }
-    public void setBoundStoragePos(BlockPos boundStoragePos) { this.boundStoragePos = boundStoragePos; }
 
     /**
-     * Выполняет однократную инициализацию голема при первом призыве из свежескрафченного предмета.
-     * По умолчанию помечает, что стартовые предметы выданы; профессии могут переопределять метод.
+     * Выполняет однократную инициализацию голема при первом призыве из
+     * свежескрафченного предмета.
+     * По умолчанию помечает, что стартовые предметы выданы; профессии могут
+     * переопределять метод.
      */
     public void onFirstSummon() {
         setStarterItemsGiven(true);
     }
+
     /**
-     * Периодический хук (раз в секунду) в состоянии {@link GolemState#IDLE} для проверки появления новых задач.
+     * Периодический хук (раз в секунду) в состоянии {@link GolemState#IDLE} для
+     * проверки появления новых задач.
      */
     protected void onIdleTick() {}
 
     /**
-     * Периодический хук (раз в секунду) в состоянии {@link GolemState#NEEDS_HELP} для проверки устранения проблемы.
+     * Периодический хук (раз в секунду) в состоянии {@link GolemState#NEEDS_HELP}
+     * для проверки устранения проблемы.
      */
     protected void onNeedsHelpTick() {}
 
     /**
-     * Записывает специфичные для профессии настройки голема в NBT (используется при упаковке в предмет и сохранении мира).
+     * Записывает специфичные для профессии настройки голема в NBT (используется при
+     * упаковке в предмет и сохранении мира).
      *
      * @param tag целевой NBT-тег настроек профессии
      */
     public void writeProfessionData(CompoundTag tag) {}
 
     /**
-     * Считывает специфичные для профессии настройки голема из NBT при восстановлении из предмета или загрузке мира.
+     * Считывает специфичные для профессии настройки голема из NBT при
+     * восстановлении из предмета или загрузке мира.
      *
      * @param tag NBT-тег с сохранёнными настройками профессии
      */
@@ -285,4 +386,89 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
      */
     public abstract Item getSummonItem();
 
+    public UUID getOwnerUuid() {
+        return this.ownerUuid;
+    }
+
+    public GolemState getState() {
+        return this.state;
+    }
+
+    public boolean isPausedByOwner() {
+        return this.pausedByOwner;
+    }
+
+    public ProblemCode getStopReason() {
+        return this.stopReason;
+    }
+
+    public String getTaskPhase() {
+        return this.taskPhase;
+    }
+
+    public BlockPos getTargetPos() {
+        return this.targetPos;
+    }
+
+    public boolean isStarterItemsGiven() {
+        return this.starterItemsGiven;
+    }
+
+    public NotificationDeduplicator getNotificationDeduplicator() {
+        return this.notificationDeduplicator;
+    }
+
+    public SimpleContainer getInventory() {
+        return this.inventory;
+    }
+
+    public BlockPos getBoundStoragePos() {
+        return this.boundStoragePos;
+    }
+
+    public void setOwnerUuid(UUID ownerUuid) {
+        this.ownerUuid = ownerUuid;
+    }
+
+    public void setState(GolemState state) {
+        this.state = state;
+    }
+
+    /**
+     * Ставит голема на ручную паузу или снимает её, переводя из
+     * {@link GolemState#PAUSED} обратно в {@link GolemState#IDLE}.
+     *
+     * @param pausedByOwner {@code true} для постановки на паузу, {@code false} для
+     *                      возобновления
+     */
+    public void setPausedByOwner(boolean pausedByOwner) {
+        this.pausedByOwner = pausedByOwner;
+        if (pausedByOwner) {
+            this.state = GolemState.PAUSED;
+        } else {
+            if (this.state == GolemState.PAUSED) {
+                this.state = GolemState.IDLE;
+            }
+        }
+    }
+
+    public void setStopReason(ProblemCode stopReason) {
+        this.stopReason = stopReason;
+    }
+
+    public void setTaskPhase(String taskPhase) {
+        this.taskPhase = taskPhase;
+    }
+
+    public void setTargetPos(BlockPos targetPos) {
+        this.targetPos = targetPos;
+    }
+
+    public void setStarterItemsGiven(boolean starterItemsGiven) {
+        this.starterItemsGiven = starterItemsGiven;
+    }
+
+    public void setBoundStoragePos(BlockPos boundStoragePos) {
+        this.boundStoragePos = boundStoragePos;
+    }
 }

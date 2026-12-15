@@ -1,12 +1,12 @@
 package ru.voltusv.golempets.golem.logistician;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
 import ru.voltusv.golempets.golem.core.AbstractHelperGolem;
 import ru.voltusv.golempets.golem.core.domain.ProblemCode;
 import ru.voltusv.golempets.registry.ModItems;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.item.Item;
 
 /**
  * Сущность голема-логиста, сортирующего склад по категориям и выполняющего заказы доставки владельцу.

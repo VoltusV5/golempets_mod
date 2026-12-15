@@ -6,8 +6,4 @@ package ru.voltusv.golempets.storage;
  * @param slot  индекс слота в контейнере
  * @param stack представление содержимого слота
  */
-public record SlotSnapshot(
-    int slot,
-    ItemStackView stack
-) {
-}
+public record SlotSnapshot(int slot, ItemStackView stack) {}

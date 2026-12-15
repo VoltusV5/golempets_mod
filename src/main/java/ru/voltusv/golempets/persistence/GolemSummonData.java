@@ -1,7 +1,9 @@
 package ru.voltusv.golempets.persistence;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -13,12 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import ru.voltusv.golempets.golem.core.AbstractHelperGolem;
-import java.util.List;
-
-
-import java.util.ArrayList;
-
-import com.mojang.serialization.Codec;
 
 /**
  * Иммутабельный снимок состояния голема, сохраняемый в {@code DataComponents} предмета призыва при переносе по {@code Shift + ПКМ}.
@@ -30,18 +26,14 @@ import com.mojang.serialization.Codec;
  * @param professionNbt     дополнительные настройки конкретной профессии голема
  */
 public record GolemSummonData(
-    float savedHealth,
-    boolean starterItemsGiven,
-    ItemContainerContents inventory,
-    CustomData professionNbt
-) {
+        float savedHealth, boolean starterItemsGiven, ItemContainerContents inventory, CustomData professionNbt) {
     /** Кодек сериализации снимка состояния голема для сохранения на диск. */
     public static final Codec<GolemSummonData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-        Codec.FLOAT.fieldOf("saved_health").forGetter(GolemSummonData::savedHealth),
-        Codec.BOOL.fieldOf("starter_items_given").forGetter(GolemSummonData::starterItemsGiven),
-        ItemContainerContents.CODEC.fieldOf("inventory").forGetter(GolemSummonData::inventory),
-        CustomData.CODEC.fieldOf("profession_nbt").forGetter(GolemSummonData::professionNbt)
-    ).apply(instance, GolemSummonData::new));
+                    Codec.FLOAT.fieldOf("saved_health").forGetter(GolemSummonData::savedHealth),
+                    Codec.BOOL.fieldOf("starter_items_given").forGetter(GolemSummonData::starterItemsGiven),
+                    ItemContainerContents.CODEC.fieldOf("inventory").forGetter(GolemSummonData::inventory),
+                    CustomData.CODEC.fieldOf("profession_nbt").forGetter(GolemSummonData::professionNbt))
+            .apply(instance, GolemSummonData::new));
 
     /** Сетевой кодек для синхронизации компонента предмета призыва с клиентом. */
     public static final StreamCodec<RegistryFriendlyByteBuf, GolemSummonData> STREAM_CODEC = StreamCodec.composite(
@@ -53,8 +45,7 @@ public record GolemSummonData(
             GolemSummonData::inventory,
             CustomData.STREAM_CODEC,
             GolemSummonData::professionNbt,
-            GolemSummonData::new
-    );
+            GolemSummonData::new);
 
     /**
      * Формирует снимок состояния живого голема для записи в предмет призыва.
@@ -77,8 +68,7 @@ public record GolemSummonData(
                 golem.getHealth(),
                 golem.isStarterItemsGiven(),
                 ItemContainerContents.fromItems(items),
-                CustomData.of(tag)
-        );
+                CustomData.of(tag));
     }
 
     /**

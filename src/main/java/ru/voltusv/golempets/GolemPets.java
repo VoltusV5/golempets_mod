@@ -5,7 +5,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
-
 import ru.voltusv.golempets.network.ModPayloads;
 import ru.voltusv.golempets.registry.ModCreativeTabs;
 import ru.voltusv.golempets.registry.ModDataComponents;

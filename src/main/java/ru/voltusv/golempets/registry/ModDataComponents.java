@@ -12,19 +12,15 @@ import ru.voltusv.golempets.persistence.GolemSummonData;
  * Реестр пользовательских {@code DataComponents} модификации {@code golempets}.
  */
 public class ModDataComponents {
-    public static final DeferredRegister.DataComponents DATA_COMPONENTS = 
-        DeferredRegister.createDataComponents(
-            Registries.DATA_COMPONENT_TYPE, GolemPets.MODID
-        );
+    public static final DeferredRegister.DataComponents DATA_COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, GolemPets.MODID);
 
     /** Компонент предмета призыва, хранящий сериализованное состояние упакованного голема. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<GolemSummonData>> GOLEM_SUMMON_DATA =
             DATA_COMPONENTS.registerComponentType(
                     "golem_summon_data",
-                    builder -> builder
-                            .persistent(GolemSummonData.CODEC)
-                            .networkSynchronized(GolemSummonData.STREAM_CODEC)
-            );
+                    builder -> builder.persistent(GolemSummonData.CODEC)
+                            .networkSynchronized(GolemSummonData.STREAM_CODEC));
 
     /**
      * Подключает реестр {@code DataComponents} к шине событий мода.
