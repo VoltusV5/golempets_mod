@@ -1,16 +1,12 @@
 package ru.voltusv.golempets.golem.farmer.domain;
 
 /**
- * Поддерживаемые сельскохозяйственные культуры голема-фермера и их строковые ID семян и урожая (чистый доменный слой).
+ * Поддерживаемые сельскохозяйственные культуры голема-фермера и их строковые ID семян и урожая.
  */
 public enum CropType {
-    /** Пшеница (семена и урожай различаются). */
     WHEAT("minecraft:wheat_seeds", "minecraft:wheat"),
-    /** Морковь (урожай совпадает с посадочным материалом). */
     CARROT("minecraft:carrot", "minecraft:carrot"),
-    /** Картофель (урожай совпадает с посадочным материалом). */
     POTATO("minecraft:potato", "minecraft:potato"),
-    /** Свёкла (семена и урожай различаются). */
     BEETROOT("minecraft:beetroot_seeds", "minecraft:beetroot");
 
     private final String seedItemId;
