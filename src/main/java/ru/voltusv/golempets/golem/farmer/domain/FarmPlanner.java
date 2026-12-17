@@ -1,16 +1,13 @@
 package ru.voltusv.golempets.golem.farmer.domain;
 
-import java.util.Set;
-
-import ru.voltusv.golempets.storage.ItemStackView;
-
-import java.util.Map;
-import java.util.Optional;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import ru.voltusv.golempets.storage.BlockCoords;
-
+import ru.voltusv.golempets.storage.ItemStackView;
 
 /**
  * Чистый доменный планировщик действий голема-фермера (без зависимостей от {@code net.minecraft.*}).
@@ -32,10 +29,7 @@ public final class FarmPlanner {
      * @return выбранная культура либо {@link Optional#empty()}, если подходящих семян нет
      */
     public static Optional<CropType> chooseBalancedCrop(
-        Map<CropType, Integer> plantedCounts,
-        Set<CropType> allowedCrops,
-        Map<CropType, Integer> availableSeeds
-    ) {
+            Map<CropType, Integer> plantedCounts, Set<CropType> allowedCrops, Map<CropType, Integer> availableSeeds) {
         if (allowedCrops == null || allowedCrops.isEmpty() || availableSeeds == null) {
             return Optional.empty();
         }
@@ -50,13 +44,14 @@ public final class FarmPlanner {
 
             int planted;
             if (plantedCounts == null) {
-                planted = 0; 
+                planted = 0;
             } else {
                 planted = plantedCounts.getOrDefault(crop, 0);
             }
 
-            if (bestCrop == null || planted < minPlanted || 
-                (planted == minPlanted && crop.ordinal() < bestCrop.ordinal())) {
+            if (bestCrop == null
+                    || planted < minPlanted
+                    || (planted == minPlanted && crop.ordinal() < bestCrop.ordinal())) {
                 bestCrop = crop;
                 minPlanted = planted;
             }
@@ -74,10 +69,7 @@ public final class FarmPlanner {
      * @return количество предметов для выгрузки ({@code 0}, если выгружать нечего)
      */
     public static int computeDepositAmount(
-            ItemStackView stack,
-            int totalCountOfThisItemInInventory,
-            FarmerConfig config
-    ) {
+            ItemStackView stack, int totalCountOfThisItemInInventory, FarmerConfig config) {
         if (stack == null || stack.isEmpty()) {
             return 0;
         }
@@ -87,7 +79,9 @@ public final class FarmPlanner {
         }
 
         int excess = totalCountOfThisItemInInventory - MIN_SEED_RESERVE;
-        if (excess <= 0) { return 0; }
+        if (excess <= 0) {
+            return 0;
+        }
 
         return Math.min(stack.count(), excess);
     }
@@ -116,12 +110,11 @@ public final class FarmPlanner {
      * @return запланированное действие {@link FarmAction}
      */
     public static FarmAction selectNextAction(
-        List<FarmCell> grid,
-        FarmerConfig config,
-        List<ItemStackView> golemInventory,
-        Map<CropType, Integer> chestSeeds,
-        BlockCoords golemPos
-    ) {
+            List<FarmCell> grid,
+            FarmerConfig config,
+            List<ItemStackView> golemInventory,
+            Map<CropType, Integer> chestSeeds,
+            BlockCoords golemPos) {
         FarmerConfig safeConfig;
         if (config != null) {
             safeConfig = config;
@@ -185,23 +178,19 @@ public final class FarmPlanner {
         }
 
         // Приоритет 2: Сбор ближайшего спелого урожая
-        Optional<BlockCoords> nearestMature = findNearestCell(
-            safeGrid, FarmCellKind.MATURE_CROP, golemPos
-        );
+        Optional<BlockCoords> nearestMature = findNearestCell(safeGrid, FarmCellKind.MATURE_CROP, golemPos);
         if (nearestMature.isPresent()) {
             return FarmAction.harvest(nearestMature.get());
         }
 
         // Приоритет 3: Посадка на ближайшую пустую грядку с балансировкой культур
         if (!safeConfig.allowedCrops().isEmpty()) {
-            Optional<BlockCoords> nearestEmpty = findNearestCell(
-                safeGrid, FarmCellKind.EMPTY_FARMLAND, golemPos);
+            Optional<BlockCoords> nearestEmpty = findNearestCell(safeGrid, FarmCellKind.EMPTY_FARMLAND, golemPos);
             if (nearestEmpty.isPresent()) {
                 Map<CropType, Integer> plantedCounts = countPlantedCrops(safeGrid);
 
-                Optional<CropType> idealCropOpt = chooseBalancedCrop(
-                    plantedCounts, safeConfig.allowedCrops(), totalSeeds
-                );
+                Optional<CropType> idealCropOpt =
+                        chooseBalancedCrop(plantedCounts, safeConfig.allowedCrops(), totalSeeds);
 
                 // Семян для разрешённых культур нет ни в кармане, ни в сундуке
                 if (idealCropOpt.isEmpty()) {
@@ -221,8 +210,8 @@ public final class FarmPlanner {
                 }
 
                 // Если все 6 слотов забиты, сажаем то, что уже есть в кармане
-                Optional<CropType> fallbackInGolem = chooseBalancedCrop(
-                    plantedCounts, safeConfig.allowedCrops(), golemSeeds);
+                Optional<CropType> fallbackInGolem =
+                        chooseBalancedCrop(plantedCounts, safeConfig.allowedCrops(), golemSeeds);
                 if (fallbackInGolem.isPresent()) {
                     return FarmAction.plant(nearestEmpty.get(), fallbackInGolem.get());
                 }
@@ -231,8 +220,7 @@ public final class FarmPlanner {
 
         // Приоритет 4: Вспахивание ближайшей подходящей земли, если опция включена
         if (safeConfig.tillSoil()) {
-            Optional<BlockCoords> nearestSoil = findNearestCell(
-                safeGrid, FarmCellKind.TILLABLE_SOIL, golemPos);
+            Optional<BlockCoords> nearestSoil = findNearestCell(safeGrid, FarmCellKind.TILLABLE_SOIL, golemPos);
             if (nearestSoil.isPresent()) {
                 return FarmAction.till(nearestSoil.get());
             }
@@ -247,11 +235,11 @@ public final class FarmPlanner {
         return FarmAction.rest();
     }
 
+    /**
+     * Ищет ближайшую к {@code golemPos} клетку заданного типа по квадрату горизонтального расстояния.
+     */
     private static Optional<BlockCoords> findNearestCell(
-        List<FarmCell> grid,
-        FarmCellKind targetKind,
-        BlockCoords golemPos
-    ) {
+            List<FarmCell> grid, FarmCellKind targetKind, BlockCoords golemPos) {
         BlockCoords nearest = null;
         long minDistSq = Long.MAX_VALUE;
 
@@ -289,4 +277,3 @@ public final class FarmPlanner {
         return counts;
     }
 }
-

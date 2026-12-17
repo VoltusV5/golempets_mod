@@ -39,6 +39,9 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
         return state.getBlock() instanceof ChestBlock || state.getBlock() instanceof BarrelBlock;
     }
 
+    /**
+     * Безопасно получает NeoForge capability {@link IItemHandler}, предварительно проверяя загрузку чанка и тип контейнера.
+     */
     private Optional<IItemHandler> resolveHandler(BlockPos pos) {
         if (!level.isLoaded(pos)) {
             return Optional.empty();
@@ -311,5 +314,51 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
         }
 
         return handler.extractItem(slot, maxCount, simulate);
+    }
+
+    /**
+     * Извлекает до {@code maxCount} реальных {@link ItemStack} с указанным {@code itemId} из контейнера.
+     *
+     * @param pos      позиция хранилища
+     * @param itemId   строковый идентификатор искомого предмета
+     * @param maxCount максимальное суммарное количество извлекаемых предметов
+     * @param simulate если {@code true}, только симулирует извлечение без изменения контейнера
+     * @return список извлечённых стопок (пустой, если контейнер недоступен или предметов нет)
+     */
+    public List<ItemStack> extractItemStacks(BlockPos pos, String itemId, int maxCount, boolean simulate) {
+        if (pos == null || maxCount <= 0 || itemId == null || itemId.isEmpty()) {
+            return List.of();
+        }
+        ResourceLocation id = ResourceLocation.tryParse(itemId);
+        if (id == null) {
+            return List.of();
+        }
+        Item targetItem = BuiltInRegistries.ITEM.get(id);
+        if (targetItem == Items.AIR) {
+            return List.of();
+        }
+
+        Optional<IItemHandler> handlerOptional = resolveHandler(pos);
+        if (handlerOptional.isEmpty()) {
+            return List.of();
+        }
+
+        IItemHandler handler = handlerOptional.get();
+        List<ItemStack> extractedList = new ArrayList<>();
+        int remaining = maxCount;
+
+        for (int slot = 0; slot < handler.getSlots() && remaining > 0; slot++) {
+            ItemStack stackInSlot = handler.getStackInSlot(slot);
+            if (stackInSlot.isEmpty() || !stackInSlot.is(targetItem)) {
+                continue;
+            }
+
+            ItemStack extracted = handler.extractItem(slot, remaining, simulate);
+            if (!extracted.isEmpty()) {
+                extractedList.add(extracted);
+                remaining -= extracted.getCount();
+            }
+        }
+        return extractedList;
     }
 }

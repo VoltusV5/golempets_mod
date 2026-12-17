@@ -9,10 +9,4 @@ import ru.voltusv.golempets.storage.BlockCoords;
  * @param kind классифицированное состояние клетки
  * @param crop растущая на клетке культура (либо {@code null}, если на клетке нет посевов)
  */
-public record FarmCell(
-    BlockCoords pos,
-    FarmCellKind kind,
-    CropType crop
-) {
-
-}
+public record FarmCell(BlockCoords pos, FarmCellKind kind, CropType crop) {}

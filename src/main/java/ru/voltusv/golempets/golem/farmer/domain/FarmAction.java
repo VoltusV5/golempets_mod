@@ -9,11 +9,7 @@ import ru.voltusv.golempets.storage.BlockCoords;
  * @param targetPos целевая клетка грядки/земли (либо {@code null} для действий с сундуком и отдыха)
  * @param crop      выбранная культура (для посадки и пополнения семян, иначе {@code null})
  */
-public record FarmAction(
-    FarmActionType type,
-    BlockCoords targetPos,
-    CropType crop
-) {
+public record FarmAction(FarmActionType type, BlockCoords targetPos, CropType crop) {
     public static FarmAction deposit() {
         return new FarmAction(FarmActionType.DEPOSIT, null, null);
     }
