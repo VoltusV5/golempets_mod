@@ -87,6 +87,14 @@ description='''
     ordering="NONE"
     side="BOTH"
 
+# Обязательная зависимость от GeckoLib 4 для рендера 3D-моделей и анимаций
+[[dependencies.${mod_id}]]
+    modId="geckolib"
+    type="required"
+    versionRange="[${geckolib_version},)"
+    ordering="NONE"
+    side="BOTH"
+
 # Требования к окружению (Features) — специфические возможности системы, нужные моду.
 # Например, требование версии OpenGL 3.2 или выше. Они учитывают сторону (клиент/сервер), поэтому на сервере не помешают запуску.
 #[features.${mod_id}]

@@ -10,17 +10,16 @@ import ru.voltusv.golempets.storage.BlockCoords;
 import ru.voltusv.golempets.storage.ItemStackView;
 
 /**
- * Чистый доменный планировщик действий голема-фермера (без зависимостей от {@code net.minecraft.*}).
+ * Планировщик действий голема-фермера
  * Выбирает приоритетное действие по снимку участка, балансирует 4 культуры и рассчитывает посадочный остаток при выгрузке.
  */
 public final class FarmPlanner {
-    /** Минимальный запас семян каждой разрешённой культуры, оставляемый в инвентаре голема при выгрузке. */
     public static final int MIN_SEED_RESERVE = 8;
 
     private FarmPlanner() {}
 
     /**
-     * Выбирает разрешённую культуру с наименьшим количеством уже посаженных грядок, для которой доступны семена.
+     * Выбирает разрешённую культуру с наименьшим количеством уже посаженных грядок.
      * При равенстве числа грядок используется стабильный порядок {@link CropType#ordinal()}.
      *
      * @param plantedCounts  текущее количество растущих и спелых грядок по культурам
@@ -61,7 +60,7 @@ public final class FarmPlanner {
 
     /**
      * Рассчитывает, сколько предметов из указанной стопки можно выгрузить в сундук,
-     * сохраняя {@link #MIN_SEED_RESERVE} для семян разрешённых культур (включая морковь и картофель).
+     * сохраняя {@link #MIN_SEED_RESERVE} для семян разрешённых культур.
      *
      * @param stack                           проверяемая стопка в слоте инвентаря голема
      * @param totalCountOfThisItemInInventory суммарное количество этого предмета во всём инвентаре голема
@@ -86,6 +85,7 @@ public final class FarmPlanner {
         return Math.min(stack.count(), excess);
     }
 
+    /** Проверяет, относится ли {@code itemId} к семенам одной из разрешённых культур в конфигурации. */
     private static boolean isAllowedSeed(String itemId, FarmerConfig config) {
         if (config == null || config.allowedCrops() == null) {
             return false;
@@ -104,7 +104,7 @@ public final class FarmPlanner {
      *
      * @param grid           снимок клеток рабочей зоны
      * @param config         настройки фермера
-     * @param golemInventory текущее содержимое 6 слотов голема
+     * @param golemInventory текущее содержимое
      * @param chestSeeds     количество семян по культурам в привязанном хранилище
      * @param golemPos       текущие координаты голема для выбора ближайшей цели
      * @return запланированное действие {@link FarmAction}
@@ -199,12 +199,12 @@ public final class FarmPlanner {
 
                 CropType idealCrop = idealCropOpt.get();
 
-                // Идеальная культура уже есть в кармане — сразу сажаем
+                // Культура уже есть в кармане — сразу сажаем
                 if (golemSeeds.getOrDefault(idealCrop, 0) > 0) {
                     return FarmAction.plant(nearestEmpty.get(), idealCrop);
                 }
 
-                // Идеальная культура есть только в сундуке — идём пополнять запас, если есть свободный слот
+                // Культура есть только в сундуке — идём пополнять запас, если есть свободный слот
                 if (occupiedSlots < 6) {
                     return FarmAction.restockSeeds(idealCrop);
                 }
@@ -264,6 +264,7 @@ public final class FarmPlanner {
         return Optional.ofNullable(nearest);
     }
 
+    /** Подсчитывает количество растущих и спелых грядок на участке отдельно для каждой культуры. */
     private static Map<CropType, Integer> countPlantedCrops(List<FarmCell> grid) {
         Map<CropType, Integer> counts = new EnumMap<>(CropType.class);
         for (FarmCell cell : grid) {

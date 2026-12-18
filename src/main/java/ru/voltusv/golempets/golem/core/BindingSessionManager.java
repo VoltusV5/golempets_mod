@@ -27,12 +27,8 @@ import ru.voltusv.golempets.storage.StorageStatus;
  */
 @EventBusSubscriber(modid = GolemPets.MODID)
 public class BindingSessionManager {
-    /** Режим выполняемой сессии привязки хранилища. */
     public enum BindingMode {
-        /** Перепривязка основного (входного/фермерского) хранилища голема. */
-        REBIND_MAIN,
-        /** Привязка дополнительного выходного сундука склада логиста. */
-        ADD_OUTPUT
+        REBIND_MAIN
     }
 
     /**
@@ -40,7 +36,7 @@ public class BindingSessionManager {
      *
      * @param golemUuid       UUID голема, для которого выбирается контейнер
      * @param mode            режим привязки
-     * @param expiresAtMillis момент истечения таймаута сессии (в миллисекундах Unix-времени)
+     * @param expiresAtMillis момент истечения таймаута сессии
      */
     public record BindingSession(UUID golemUuid, BindingMode mode, long expiresAtMillis) {}
 

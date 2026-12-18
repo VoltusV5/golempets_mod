@@ -27,7 +27,14 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Добавляйте сюда дополнительные репозитории, если они требуются для зависимостей ниже.
+    // Репозиторий библиотеки GeckoLib 4 (3D-модели и анимации сущностей).
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroup('software.bernie.geckolib')
+        }
+    }
 }
 
 base {
@@ -114,6 +121,8 @@ configurations {
 }
 
 dependencies {
+    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+
     // Пример опциональной зависимости от мода JEI:
     // API JEI подключается на этапе компиляции, а полный мод — только во время запуска (localRuntime)
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
@@ -145,6 +154,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             minecraft_version_range: minecraft_version_range,
             neo_version            : neo_version,
             loader_version_range   : loader_version_range,
+            geckolib_version       : geckolib_version,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,

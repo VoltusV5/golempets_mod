@@ -10,6 +10,7 @@ import ru.voltusv.golempets.registry.ModCreativeTabs;
 import ru.voltusv.golempets.registry.ModDataComponents;
 import ru.voltusv.golempets.registry.ModEntities;
 import ru.voltusv.golempets.registry.ModItems;
+import ru.voltusv.golempets.registry.ModMenus;
 
 /**
  * Главный класс и точка входа модификации {@code golempets}.
@@ -17,9 +18,7 @@ import ru.voltusv.golempets.registry.ModItems;
  */
 @Mod(GolemPets.MODID)
 public class GolemPets {
-    /** Уникальный идентификатор модификации. */
     public static final String MODID = "golempets";
-    /** Логгер модификации. */
     public static final Logger LOGGER = LogUtils.getLogger();
 
     /**
@@ -33,6 +32,7 @@ public class GolemPets {
         ModCreativeTabs.register(modEventBus);
         ModEntities.register(modEventBus);
         ModDataComponents.register(modEventBus);
+        ModMenus.register(modEventBus);
 
         modEventBus.addListener(ModPayloads::register);
         modEventBus.addListener(ModEntities::registerAttributes);

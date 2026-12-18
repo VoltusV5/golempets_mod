@@ -20,7 +20,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /**
  * Реализация {@link StorageAdapter} для серверного мира Minecraft поверх NeoForge {@link IItemHandler}.
- * Поддерживает одиночные сундуки, двойные сундуки и бочки, безопасно обрабатывая выгруженные чанки и разрушенные блоки.
+ * Поддерживает одиночные сундуки, двойные сундуки и бочки
  */
 public class NeoForgeStorageAdapter implements StorageAdapter {
 
@@ -35,12 +35,13 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
         this.level = Objects.requireNonNull(level, "level must not be null");
     }
 
+    /** Проверяет, относится ли блок к поддерживаемым типам хранилищ (сундук или бочка). */
     private static boolean isSupportedBlock(BlockState state) {
         return state.getBlock() instanceof ChestBlock || state.getBlock() instanceof BarrelBlock;
     }
 
     /**
-     * Безопасно получает NeoForge capability {@link IItemHandler}, предварительно проверяя загрузку чанка и тип контейнера.
+     * Безопасно получает NeoForge capability {@link IItemHandler}.
      */
     private Optional<IItemHandler> resolveHandler(BlockPos pos) {
         if (!level.isLoaded(pos)) {
@@ -265,8 +266,7 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
     }
 
     /**
-     * Вставляет реальный {@link ItemStack} в контейнер с сохранением всех {@code DataComponents}
-     * (зачарований, прочности, эффектов зелий).
+     * Вставляет {@link ItemStack} в контейнер.
      *
      * @param pos      позиция хранилища
      * @param stack    вставляемая стопка предметов
@@ -290,7 +290,7 @@ public class NeoForgeStorageAdapter implements StorageAdapter {
     }
 
     /**
-     * Извлекает реальный {@link ItemStack} из указанного слота с сохранением всех {@code DataComponents}.
+     * Извлекает {@link ItemStack} из указанного слота с сохранением всех {@code DataComponents}.
      *
      * @param pos      позиция хранилища
      * @param slot     индекс слота

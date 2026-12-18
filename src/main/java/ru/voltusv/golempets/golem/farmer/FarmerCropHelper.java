@@ -19,7 +19,7 @@ import ru.voltusv.golempets.storage.ItemStackView;
 import ru.voltusv.golempets.storage.NeoForgeStorageAdapter;
 
 /**
- * Вспомогательный адаптер между доменным типом {@link CropType} и блоками, предметами и контейнерами Minecraft.
+ * Вспомогательный адаптер между {@link CropType} и блоками, предметами и контейнерами Minecraft.
  */
 public final class FarmerCropHelper {
     private FarmerCropHelper() {}
@@ -28,7 +28,7 @@ public final class FarmerCropHelper {
      * Определяет доменный тип культуры по блоку растения Minecraft.
      *
      * @param block блок в мире
-     * @return соответствующий {@link CropType} либо {@code null}, если блок не относится к 4 поддерживаемым культурам
+     * @return соответствующий {@link CropType} либо {@code null}, если блок не относится к 4 культурам
      */
     public static CropType toCropType(Block block) {
         if (block == Blocks.WHEAT) {
@@ -62,7 +62,7 @@ public final class FarmerCropHelper {
     }
 
     /**
-     * Возвращает предмет семян (или посадочного овоща) Minecraft для указанной доменной культуры.
+     * Возвращает предмет семян Minecraft для указанной доменной культуры.
      *
      * @param crop доменный тип культуры
      * @return предмет семян для посадки на грядку
@@ -77,9 +77,9 @@ public final class FarmerCropHelper {
     }
 
     /**
-     * Создаёт снимок инвентаря голема в виде списка {@link ItemStackView} для передачи в чистый доменный планировщик.
+     * Создаёт снимок инвентаря голема в виде списка {@link ItemStackView} для передачи в планировщик.
      *
-     * @param inventory контейнер инвентаря голема (6 слотов)
+     * @param inventory контейнер инвентаря голема
      * @return список представлений слотов без зависимостей от {@code net.minecraft.*}
      */
     public static List<ItemStackView> snapshotInventory(SimpleContainer inventory) {

@@ -17,12 +17,12 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import ru.voltusv.golempets.golem.core.AbstractHelperGolem;
 
 /**
- * Иммутабельный снимок состояния голема, сохраняемый в {@code DataComponents} предмета призыва при переносе по {@code Shift + ПКМ}.
+ * Снимок состояния голема, сохраняемый в {@code DataComponents} предмета призыва при переносе по {@code Shift + ПКМ}.
  * Сохраняет текущее HP, флаг выдачи стартовых предметов, все 6 слотов инвентаря и NBT-настройки профессии.
  *
  * @param savedHealth       текущее здоровье голема на момент упаковки
- * @param starterItemsGiven выдавались ли стартовые предметы (предотвращает повторную выдачу)
- * @param inventory         содержимое 6 слотов инвентаря с сохранением всех {@code DataComponents} предметов
+ * @param starterItemsGiven выдавались ли стартовые предметы
+ * @param inventory         содержимое слотов инвентаря
  * @param professionNbt     дополнительные настройки конкретной профессии голема
  */
 public record GolemSummonData(
@@ -57,7 +57,6 @@ public record GolemSummonData(
         SimpleContainer golemInv = golem.getInventory();
         List<ItemStack> items = new ArrayList<>(golemInv.getContainerSize());
         for (int i = 0; i < golemInv.getContainerSize(); i++) {
-            // Обязательно копируем стаки (.copy()), чтобы не держать ссылки на старый инвентарь
             items.add(golemInv.getItem(i).copy());
         }
 

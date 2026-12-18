@@ -3,7 +3,7 @@ package ru.voltusv.golempets.golem.farmer.domain;
 import ru.voltusv.golempets.storage.BlockCoords;
 
 /**
- * Границы квадратной рабочей зоны фермера на фиксированной высоте грядок (чистый доменный слой).
+ * Границы квадратной рабочей зоны фермера.
  *
  * @param minX минимальная координата X (включительно)
  * @param maxX максимальная координата X (включительно)

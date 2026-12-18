@@ -7,6 +7,9 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.ContainerHelper;
@@ -42,6 +45,10 @@ import ru.voltusv.golempets.registry.ModDataComponents;
  * анти-спамом уведомлений и выпадением лута при гибели.
  */
 public abstract class AbstractHelperGolem extends PathfinderMob {
+    /** Синхронизируемый на клиент индекс ({@code ordinal}) текущего {@link GolemState} для выбора анимаций. */
+    private static final EntityDataAccessor<Integer> DATA_STATE =
+            SynchedEntityData.defineId(AbstractHelperGolem.class, EntityDataSerializers.INT);
+
     private UUID ownerUuid;
     private GolemState state = GolemState.IDLE;
     private boolean pausedByOwner = false;
@@ -58,6 +65,17 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     }
 
     /**
+     * Регистрирует поля сущности, автоматически синхронизируемые сервером с клиентом.
+     *
+     * @param builder построитель таблицы синхронизируемых данных сущности
+     */
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_STATE, GolemState.IDLE.ordinal());
+    }
+
+    /**
      * Формирует базовый набор атрибутов голема-помощника (20 HP, скорость
      * передвижения и радиус обзора).
      *
@@ -70,20 +88,28 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
                 .add(Attributes.FOLLOW_RANGE, 24.0);
     }
 
+    /**
+     * Регистрирует базовые цели ИИ голема: удержание на воде и поворот головы к игроку.
+     */
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 6.0F));
     }
 
+    /**
+     * Запрещает деспавн голема при удалении игрока.
+     *
+     * @param distanceToClosestPlayer квадрат расстояния до ближайшего игрока
+     * @return всегда {@code false}
+     */
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return false;
     }
 
     /**
-     * Выполняет один серверный такт жизненного цикла голема в соответствии с его
-     * текущим {@link GolemState}.
+     * Выполняет один серверный такт жизненного цикла голема
      */
     @Override
     public void customServerAiStep() {
@@ -91,20 +117,19 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
 
         if (this.pausedByOwner) {
             this.state = GolemState.PAUSED;
-            return;
-        } else {
-            if (this.state == GolemState.WORKING) {
-                tickProfession();
-            } else if (this.state == GolemState.IDLE) {
-                if (this.tickCount % 20 == 0) {
-                    onIdleTick();
-                }
-            } else if (this.state == GolemState.NEEDS_HELP) {
-                if (this.tickCount % 20 == 0) {
-                    onNeedsHelpTick();
-                }
+        } else if (this.state == GolemState.WORKING) {
+            tickProfession();
+        } else if (this.state == GolemState.IDLE) {
+            if (this.tickCount % 20 == 0) {
+                onIdleTick();
+            }
+        } else if (this.state == GolemState.NEEDS_HELP) {
+            if (this.tickCount % 20 == 0) {
+                onNeedsHelpTick();
             }
         }
+
+        syncStateToClient();
     }
 
     /**
@@ -117,8 +142,7 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     }
 
     /**
-     * Обрабатывает клик ПКМ и {@code Shift + ПКМ} по голему: проверяет права
-     * владельца через {@link OwnershipGuard},
+     * Обрабатывает клик ПКМ и {@code Shift + ПКМ} по голему,
      * при {@code Shift + ПКМ} упаковывает голема в предмет, а при обычном ПКМ
      * открывает управление.
      *
@@ -151,8 +175,7 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     }
 
     /**
-     * Упаковывает живого голема обратно в предмет призыва с сохранением состояния и
-     * удаляет сущность из мира.
+     * Упаковывает живого голема обратно в предмет призыва с сохранением состояния.
      *
      * @param owner игрок-владелец голема
      */
@@ -169,8 +192,7 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     }
 
     /**
-     * Открывает интерфейс управления големом для владельца (на ранних этапах
-     * запускает режим привязки хранилища).
+     * Открывает интерфейс управления големом для владельца
      *
      * @param owner игрок-владелец голема
      */
@@ -179,12 +201,11 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     }
 
     /**
-     * Переводит голема в состояние {@link GolemState#NEEDS_HELP} и однократно
-     * уведомляет владельца о проблеме без спама.
+     * Переводит голема в состояние {@link GolemState#NEEDS_HELP} и
+     * уведомляет владельца о проблеме.
      *
      * @param code     код возникшей проблемы
-     * @param detailId дополнительный контекст проблемы (например, ID категории или
-     *                 пустая строка)
+     * @param detailId дополнительный контекст проблемы
      */
     protected void reportProblem(ProblemCode code, String detailId) {
         this.state = GolemState.NEEDS_HELP;
@@ -202,13 +223,12 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     }
 
     /**
-     * Помечает проблему устранённой, сбрасывает подавление уведомлений и при
-     * отсутствии паузы возвращает голема в {@link GolemState#IDLE}.
+     * Помечает проблему устранённой, сбрасывает подавление уведомлений
      *
      * @param code     код устранённой проблемы
      * @param detailId дополнительный контекст проблемы
      */
-    protected void resolveProblem(ProblemCode code, String detailId) {
+    public void resolveProblem(ProblemCode code, String detailId) {
         this.notificationDeduplicator.resetOnResolved(new NotificationKey(code, detailId));
 
         if (this.stopReason == code) {
@@ -220,9 +240,8 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     }
 
     /**
-     * Сохраняет состояние голема (владельца, статус, цель, привязку хранилища, 6
-     * слотов инвентаря и данные профессии)
-     * в NBT при сохранении мира или выгрузке чанка.
+     * Сохраняет состояние голема
+     * в NBT при сохранении мира или выгрузке чанка
      *
      * @param tag NBT-тег сущности для записи данных
      */
@@ -271,8 +290,6 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
     /**
      * Безопасно восстанавливает состояние голема, инвентарь и данные профессии из
      * NBT при загрузке мира.
-     * Отсутствующие или повреждённые поля заполняются значениями по умолчанию без
-     * сбоя загрузки.
      *
      * @param tag NBT-тег сущности с сохранёнными данными
      */
@@ -327,41 +344,64 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
         if (tag.contains("ProfessionData", Tag.TAG_COMPOUND)) {
             readProfessionData(tag.getCompound("ProfessionData"));
         }
+
+        syncStateToClient();
     }
 
     /**
-     * Выполняет однократную инициализацию голема при первом призыве из
-     * свежескрафченного предмета.
-     * По умолчанию помечает, что стартовые предметы выданы; профессии могут
-     * переопределять метод.
+     * Обновляет синхронизируемое значение состояния для отправки клиенту при его изменении.
+     */
+    protected void syncStateToClient() {
+        this.entityData.set(DATA_STATE, this.state.ordinal());
+    }
+
+    /**
+     * Возвращает состояние голема.
+     *
+     * @return текущее {@link GolemState} либо {@link GolemState#IDLE} при некорректном индексе
+     */
+    public GolemState getSyncedState() {
+        GolemState[] values = GolemState.values();
+        int ordinal = this.entityData.get(DATA_STATE);
+        if (ordinal < 0 || ordinal >= values.length) {
+            return GolemState.IDLE;
+        }
+        return values[ordinal];
+    }
+
+    /**
+     * Хук, вызываемый на сервере при каждом призыве голема из предмета.
+     */
+    public void onSummoned() {}
+
+    /**
+     * Выполняет инициализацию голема при первом призыве
      */
     public void onFirstSummon() {
         setStarterItemsGiven(true);
     }
 
     /**
-     * Периодический хук (раз в секунду) в состоянии {@link GolemState#IDLE} для
+     * Периодический хук в состоянии {@link GolemState#IDLE} для
      * проверки появления новых задач.
      */
     protected void onIdleTick() {}
 
     /**
-     * Периодический хук (раз в секунду) в состоянии {@link GolemState#NEEDS_HELP}
+     * Периодический хук в состоянии {@link GolemState#NEEDS_HELP}
      * для проверки устранения проблемы.
      */
     protected void onNeedsHelpTick() {}
 
     /**
-     * Записывает специфичные для профессии настройки голема в NBT (используется при
-     * упаковке в предмет и сохранении мира).
+     * Записывает специфичные для профессии настройки голема в NBT.
      *
      * @param tag целевой NBT-тег настроек профессии
      */
     public void writeProfessionData(CompoundTag tag) {}
 
     /**
-     * Считывает специфичные для профессии настройки голема из NBT при
-     * восстановлении из предмета или загрузке мира.
+     * Считывает специфичные для профессии настройки голема из NBT.
      *
      * @param tag NBT-тег с сохранёнными настройками профессии
      */
@@ -436,7 +476,7 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
 
     /**
      * Ставит голема на ручную паузу или снимает её, переводя из
-     * {@link GolemState#PAUSED} обратно в {@link GolemState#IDLE}.
+     * {@link GolemState#PAUSED}.
      *
      * @param pausedByOwner {@code true} для постановки на паузу, {@code false} для
      *                      возобновления
@@ -445,8 +485,10 @@ public abstract class AbstractHelperGolem extends PathfinderMob {
         this.pausedByOwner = pausedByOwner;
         if (pausedByOwner) {
             this.state = GolemState.PAUSED;
-        } else {
-            if (this.state == GolemState.PAUSED) {
+        } else if (this.state == GolemState.PAUSED) {
+            if (this.stopReason != null) {
+                this.state = GolemState.NEEDS_HELP;
+            } else {
                 this.state = GolemState.IDLE;
             }
         }

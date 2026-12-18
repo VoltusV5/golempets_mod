@@ -4,16 +4,16 @@ import java.util.Objects;
 import ru.voltusv.golempets.storage.BlockCoords;
 
 /**
- * Калькулятор границ квадратной рабочей зоны голема-фермера вокруг канонического сундука (чистый доменный слой).
+ * Калькулятор границ квадратной рабочей зоны голема-фермера вокруг сундука.
  */
 public class FarmZoneCalculator {
     private FarmZoneCalculator() {}
 
     /**
-     * Вычисляет симметричные границы рабочей зоны фермера на высоте на 1 блок ниже привязанного хранилища.
+     * Вычисляет границы рабочей зоны фермера
      *
      * @param anchor канонические координаты привязанного хранилища
-     * @param radius радиус зоны (автоматически ограничивается диапазоном {@code 2..8})
+     * @param radius радиус зоны
      * @return границы рабочей зоны {@link ZoneBounds}
      */
     public static ZoneBounds computeBounds(BlockCoords anchor, int radius) {

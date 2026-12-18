@@ -13,6 +13,7 @@ import ru.voltusv.golempets.GolemPets;
  * Реестр вкладок творческого меню модификации {@code golempets}.
  */
 public class ModCreativeTabs {
+    /** Отложенный реестр вкладок творческого меню NeoForge. */
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GolemPets.MODID);
 
@@ -25,7 +26,6 @@ public class ModCreativeTabs {
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.FARMER_GOLEM_ITEM.get());
                         output.accept(ModItems.GOLEM_MOLD.get());
-                        output.accept(ModItems.LOGISTICIAN_GOLEM_ITEM.get());
                     })
                     .build());
 

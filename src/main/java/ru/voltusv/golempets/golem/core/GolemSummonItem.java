@@ -34,7 +34,7 @@ public class GolemSummonItem extends Item {
      * Создаёт предмет призыва для указанного типа голема.
      *
      * @param entityTypeSupplier поставщик зарегистрированного типа сущности голема
-     * @param properties         свойства предмета (размер стака должен быть равен 1)
+     * @param properties         свойства предмета
      */
     public GolemSummonItem(
             Supplier<? extends EntityType<? extends AbstractHelperGolem>> entityTypeSupplier,
@@ -45,7 +45,7 @@ public class GolemSummonItem extends Item {
 
     /**
      * Перехватывает клик ПКМ по блоку до открытия интерфейса контейнера:
-     * валидирует хранилище через {@link NeoForgeStorageAdapter}, спавнит голема рядом и списывает предмет вне креатива.
+     * валидирует хранилище через {@link NeoForgeStorageAdapter}, спавнит голема рядом и списывает предмет.
      *
      * @param stack   стопка предмета призыва в руке игрока
      * @param context контекст взаимодействия с блоком
@@ -93,6 +93,7 @@ public class GolemSummonItem extends Item {
             golem.onFirstSummon();
         }
 
+        golem.onSummoned();
         serverLevel.addFreshEntity(golem);
 
         if (!player.getAbilities().instabuild) {

@@ -6,8 +6,11 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import ru.voltusv.golempets.client.PlaceholderGolemRenderer;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import ru.voltusv.golempets.client.FarmerRenderer;
+import ru.voltusv.golempets.client.FarmerScreen;
 import ru.voltusv.golempets.registry.ModEntities;
+import ru.voltusv.golempets.registry.ModMenus;
 
 /**
  * Клиентская точка входа модификации {@code golempets}.
@@ -26,7 +29,16 @@ public class GolemPetsClient {
      */
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.FARMER_GOLEM.get(), PlaceholderGolemRenderer::new);
-        event.registerEntityRenderer(ModEntities.LOGISTICIAN_GOLEM.get(), PlaceholderGolemRenderer::new);
+        event.registerEntityRenderer(ModEntities.FARMER_GOLEM.get(), FarmerRenderer::new);
+    }
+
+    /**
+     * Привязывает клиентские экраны GUI к зарегистрированным типам контейнеров мода.
+     *
+     * @param event событие регистрации экранов меню NeoForge
+     */
+    @SubscribeEvent
+    public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.FARMER_MENU.get(), FarmerScreen::new);
     }
 }

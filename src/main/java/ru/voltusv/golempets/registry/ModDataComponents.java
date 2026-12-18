@@ -12,6 +12,7 @@ import ru.voltusv.golempets.persistence.GolemSummonData;
  * Реестр пользовательских {@code DataComponents} модификации {@code golempets}.
  */
 public class ModDataComponents {
+    /** Отложенный реестр пользовательских {@code DataComponents} NeoForge. */
     public static final DeferredRegister.DataComponents DATA_COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, GolemPets.MODID);
 

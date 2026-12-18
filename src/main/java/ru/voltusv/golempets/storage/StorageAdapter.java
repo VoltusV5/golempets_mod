@@ -3,7 +3,7 @@ package ru.voltusv.golempets.storage;
 import java.util.List;
 
 /**
- * Порт безопасного доступа к хранилищам (одиночным и двойным сундукам, бочкам) для доменного слоя.
+ * Порт безопасного доступа к хранилищам.
  */
 public interface StorageAdapter {
     /**
